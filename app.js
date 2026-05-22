@@ -496,11 +496,13 @@ const initApp = () => {
           if (detailPage) detailPage.classList.add('active');
           listView.classList.add('pushed');
 
-          // Map dock button selection to detail sheet tabs
-          const segmentBtns = document.querySelectorAll('.segment-btn');
-          segmentBtns.forEach(segBtn => {
-            if (segBtn.getAttribute('data-tab') === targetTab) {
-              segBtn.click();
+          // Map dock button selection to detail sheet tabs directly
+          const tabPanes = document.querySelectorAll('.tab-pane');
+          tabPanes.forEach(pane => {
+            if (pane.id === `tab${targetTab.charAt(0).toUpperCase() + targetTab.slice(1)}`) {
+              pane.classList.add('active');
+            } else {
+              pane.classList.remove('active');
             }
           });
 
@@ -514,42 +516,7 @@ const initApp = () => {
       });
     });
 
-    // Segment Control Tabs (switching sheets)
-    const segmentBtns = document.querySelectorAll('.segment-btn');
-    segmentBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetTabId = btn.getAttribute('data-tab');
-        segmentBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
 
-        const tabPanes = document.querySelectorAll('.tab-pane');
-        tabPanes.forEach(pane => {
-          if (pane.id === `tab${targetTabId.charAt(0).toUpperCase() + targetTabId.slice(1)}`) {
-            pane.classList.add('active');
-          } else {
-            pane.classList.remove('active');
-          }
-        });
-
-        // Sync dock buttons with segment tab change
-        const dockBtns = document.querySelectorAll('.dock-btn');
-        dockBtns.forEach(b => {
-          if (b.getAttribute('data-tab') === targetTabId) {
-            dockBtns.forEach(x => x.classList.remove('active'));
-            b.classList.add('active');
-          }
-        });
-
-        // Resize chart when switching tab
-        if (targetTabId === 'analytics' && v4ChartInstance) {
-          setTimeout(() => {
-            v4ChartInstance.resize();
-          }, 100);
-        }
-
-        triggerHaptic(10);
-      });
-    });
 
     // Theme Switcher & Caching
     const toggleTheme = document.getElementById('toggleTheme');
