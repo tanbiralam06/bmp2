@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>qAMI V4 - List Driven UI</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="v4-body dark-mode">
+
+  <!-- Apple Phone Frame Simulator -->
+  <div class="app-simulator-container">
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      
+      <div class="phone-screen" id="v4Screen">
+        
+        <!-- STATUS BAR -->
+        <div class="status-bar">
+          <span class="status-time" id="statusTime">16:54</span>
+          <div class="status-icons">
+            <i data-lucide="wifi" class="status-icon"></i>
+            <i data-lucide="signal" class="status-icon"></i>
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'><path d='M2 6v12h16V6H2zm18 3v6h2V9h-2z'/></svg>" class="status-icon-battery" alt="battery">
+          </div>
+        </div>
+
+        <!-- MAIN LIST VIEW (BACKGROUND) -->
+        <div class="list-view-container">
+          <div class="list-header">
+            <div class="header-top-row">
+              <div>
+                <h1 class="header-title">Zones</h1>
+                <span class="header-subtitle" id="zonesCount">4 Active</span>
+              </div>
+              <button class="add-device-btn" id="addDeviceBtn" aria-label="Add Device">
+                <i data-lucide="plus"></i>
+                <span>Add Device</span>
+              </button>
+            </div>
+            <div class="search-bar-container">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" class="search-input" placeholder="Search">
+            </div>
+          </div>
+          
+          <div class="zones-list" id="zonesList">
+            <!-- Zone Item 1 -->
+            <div class="zone-item active" data-zone="NICU Ward 2">
+              <div class="zone-avatar"><i data-lucide="baby"></i></div>
+              <div class="zone-info">
+                <h3 class="zone-name">NICU Ward 2</h3>
+                <p class="zone-sub">Cloudnine IVF, Hospital</p>
+              </div>
+              <div class="zone-metric">
+                <span class="metric-val">98 PSS</span>
+                <span class="metric-sub">Max: 100</span>
+              </div>
+              <i data-lucide="chevron-right" class="zone-chevron"></i>
+            </div>
+            
+            <!-- Zone Item 2 -->
+            <div class="zone-item" data-zone="Operating Theater A">
+              <div class="zone-avatar"><i data-lucide="activity"></i></div>
+              <div class="zone-info">
+                <h3 class="zone-name">Operating Theater A</h3>
+                <p class="zone-sub">Cloudnine IVF, Hospital</p>
+              </div>
+              <div class="zone-metric">
+                <span class="metric-val">82 PSS</span>
+                <span class="metric-sub">Min: 78</span>
+              </div>
+              <i data-lucide="chevron-right" class="zone-chevron"></i>
+            </div>
+
+            <!-- Zone Item 3 -->
+            <div class="zone-item" data-zone="Embryology Lab">
+              <div class="zone-avatar"><i data-lucide="microscope"></i></div>
+              <div class="zone-info">
+                <h3 class="zone-name">Embryology Lab</h3>
+                <p class="zone-sub">Cloudnine IVF, Hospital</p>
+              </div>
+              <div class="zone-metric">
+                <span class="metric-val">94 PSS</span>
+                <span class="metric-sub">Max: 96</span>
+              </div>
+              <i data-lucide="chevron-right" class="zone-chevron"></i>
+            </div>
+
+            <!-- Zone Item 4 -->
+            <div class="zone-item" data-zone="Main Lobby">
+              <div class="zone-avatar"><i data-lucide="users"></i></div>
+              <div class="zone-info">
+                <h3 class="zone-name">Main Lobby</h3>
+                <p class="zone-sub">General Access</p>
+              </div>
+              <div class="zone-metric">
+                <span class="metric-val">68 PSS</span>
+                <span class="metric-sub">Min: 62</span>
+              </div>
+              <i data-lucide="chevron-right" class="zone-chevron"></i>
+            </div>
+            
+            <div style="height: 200px;"></div>
+          </div>
+        </div>
+
+        <!-- DETAILED BOTTOM SHEET OVERLAY -->
+        <div class="detail-sheet expanded" id="detailSheet">
+          <div class="sheet-drag-area" id="sheetDragArea">
+            <div class="sheet-drag-handle"></div>
+          </div>
+          
+          <div class="sheet-header-row">
+            <h2 class="sheet-title">Daily Air Quality Trend</h2>
+            <span class="sheet-subtitle">Smooth, 24h</span>
+          </div>
+
+          <div class="sheet-content-scroll">
+            
+            <!-- THE CHART -->
+            <div class="chart-container">
+              <canvas id="v4Chart"></canvas>
+            </div>
+
+            <!-- AI COPILOT CARD -->
+            <div class="ai-summary-card">
+              <div class="ai-card-header">
+                <i data-lucide="sparkles" class="ai-sparkle"></i>
+                <h3 class="ai-card-title">AI Copilot: Environmental Summary</h3>
+              </div>
+              <p class="ai-card-body" id="aiSummaryText">
+                Zone maintained stable pathogen safety score (Avg: 92 PSS) today. 
+                <br><br>
+                Note: Elevated PM2.5 of 12µg observed at 14:15 during shift change. Continue monitoring for variability and adjust exchange rate if necessary. Optimal UV sanitization detected.
+              </p>
+              <span class="ai-card-footer">Last updated: 16:52.</span>
+            </div>
+            
+            <div style="height: 120px;"></div>
+          </div>
+        </div>
+
+        <!-- MODAL OVERLAY BACKDROP -->
+        <div class="modal-overlay" id="modalOverlay"></div>
+
+        <!-- ADD DEVICE BOTTOM SHEET -->
+        <div class="add-device-sheet" id="addDeviceSheet">
+          <div class="add-sheet-header">
+            <h2 class="add-sheet-title">Add New Device</h2>
+            <button class="add-sheet-close" id="closeAddDeviceBtn" aria-label="Close"><i data-lucide="x"></i></button>
+          </div>
+
+          <div class="add-sheet-stepper">
+            <div class="stepper-dots">
+              <div class="step-dot active" data-step="1"></div>
+              <div class="step-dot" data-step="2"></div>
+              <div class="step-dot" data-step="3"></div>
+              <div class="step-dot" data-step="4"></div>
+            </div>
+          </div>
+
+          <div class="add-sheet-content">
+            
+            <!-- STEP 1: SELECT DEVICE TYPE -->
+            <div class="add-step-view active" id="addStep1">
+              <h3 class="step-instruction">Select Device Type</h3>
+              <p class="step-description">Choose the type of qAMI hardware you want to pair and deploy in your facility.</p>
+              
+              <div class="device-type-grid">
+                <div class="device-type-card active" data-type="purifier">
+                  <div class="card-icon-wrapper purifier-glow">
+                    <i data-lucide="shield" class="card-icon"></i>
+                  </div>
+                  <h4 class="card-title">AeroShield UV-C</h4>
+                  <p class="card-desc">Active germicidal UV-C purification & air sterilization.</p>
+                </div>
+                
+                <div class="device-type-card" data-type="sensor">
+                  <div class="card-icon-wrapper sensor-glow">
+                    <i data-lucide="wind" class="card-icon"></i>
+                  </div>
+                  <h4 class="card-title">BioMonitor Air</h4>
+                  <p class="card-desc">High-precision laser PM2.5, VOC, and CO2 monitoring.</p>
+                </div>
+                
+                <div class="device-type-card" data-type="filter">
+                  <div class="card-icon-wrapper filter-glow">
+                    <i data-lucide="fan" class="card-icon"></i>
+                  </div>
+                  <h4 class="card-title">HepaForce Max</h4>
+                  <p class="card-desc">Multi-stage cleanroom-grade HEPA filtration system.</p>
+                </div>
+              </div>
+              
+              <div class="step-actions">
+                <button class="btn btn-secondary" id="cancelStep1Btn">Cancel</button>
+                <button class="btn btn-primary" id="nextStep1Btn">Next</button>
+              </div>
+            </div>
+
+            <!-- STEP 2: DEVICE DETAILS & LOCATION -->
+            <div class="add-step-view" id="addStep2">
+              <h3 class="step-instruction">Device Details</h3>
+              <p class="step-description">Configure the device name and assign it to an active zone or create a new one.</p>
+              
+              <div class="form-group">
+                <label class="form-label" for="inputDeviceName">Device Name</label>
+                <input type="text" id="inputDeviceName" class="form-input" placeholder="e.g. Purifier 05 - Ward 2">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="selectDeviceZone">Location Zone</label>
+                <select id="selectDeviceZone" class="form-select">
+                  <option value="NICU Ward 2">NICU Ward 2</option>
+                  <option value="Operating Theater A">Operating Theater A</option>
+                  <option value="Embryology Lab">Embryology Lab</option>
+                  <option value="Main Lobby">Main Lobby</option>
+                  <option value="NEW_ZONE">+ Create New Zone...</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="newZoneGroup">
+                <label class="form-label" for="inputNewZoneName">New Zone Name</label>
+                <input type="text" id="inputNewZoneName" class="form-input" placeholder="e.g. Recovery Room B">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Connection Protocol</label>
+                <div class="radio-toggle-group">
+                  <label class="radio-label">
+                    <input type="radio" name="connProtocol" value="ble" checked>
+                    <span class="radio-btn-content"><i data-lucide="bluetooth"></i> Bluetooth LE</span>
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="connProtocol" value="wifi">
+                    <span class="radio-btn-content"><i data-lucide="wifi"></i> Wi-Fi (2.4GHz)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button class="btn btn-secondary" id="backStep2Btn">Back</button>
+                <button class="btn btn-primary" id="nextStep2Btn">Start Pairing</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: PAIRING & SCANNING ANIMATION -->
+            <div class="add-step-view" id="addStep3">
+              <div class="pairing-animation-container">
+                <div class="radar-circle">
+                  <div class="radar-sweep"></div>
+                  <div class="radar-ripple ripple-1"></div>
+                  <div class="radar-ripple ripple-2"></div>
+                  <div class="radar-ripple ripple-3"></div>
+                  <div class="radar-center-dot">
+                    <i data-lucide="bluetooth" class="pairing-device-icon pulse-icon" id="pairingIcon"></i>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="pairing-status-log">
+                <p class="status-main" id="pairingStatusMain">Searching for local beacons...</p>
+                <p class="status-sub" id="pairingStatusSub">Ensure device is powered on and in range.</p>
+              </div>
+              
+              <div class="step-actions hide-cancel-soft">
+                <button class="btn btn-secondary btn-full" id="cancelPairingBtn">Cancel pairing</button>
+              </div>
+            </div>
+
+            <!-- STEP 4: SUCCESS CONFIRMATION -->
+            <div class="add-step-view" id="addStep4">
+              <div class="success-illustration">
+                <div class="success-ring-bg">
+                  <div class="success-checkmark-wrapper">
+                    <i data-lucide="check" class="success-checkmark-icon"></i>
+                  </div>
+                </div>
+              </div>
+              
+              <h3 class="step-instruction align-center">Device Paired!</h3>
+              <p class="step-description align-center">The device has been successfully registered, calibrated, and added to the selected zone.</p>
+              
+              <div class="success-summary-card">
+                <div class="summary-row">
+                  <span class="summary-label">Device:</span>
+                  <span class="summary-value" id="summaryDeviceName">AeroShield UV-C</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Location:</span>
+                  <span class="summary-value" id="summaryZoneName">NICU Ward 2</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">IP Address:</span>
+                  <span class="summary-value" id="summaryDeviceIp">192.168.1.142</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Signal Strength:</span>
+                  <span class="summary-value green-text">-48 dBm (Excellent)</span>
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button class="btn btn-primary btn-full" id="doneBtn">Done</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FLOATING DOCK (5 ICONS) -->
+        <div class="v4-dock-container">
+          <div class="v4-dock">
+            <button class="dock-btn"><i data-lucide="home"></i></button>
+            <button class="dock-btn active"><i data-lucide="layout-grid"></i></button>
+            <button class="dock-btn"><i data-lucide="activity"></i></button>
+            <button class="dock-btn"><i data-lucide="settings"></i></button>
+            <button class="dock-btn"><i data-lucide="user"></i></button>
+          </div>
+        </div>
+
+      </div> <!-- /phone-screen -->
+      
+      <!-- iPhone Home Gesture Indicator Bar -->
+      <div class="phone-home-indicator"></div>
+      
+    </div> <!-- /phone-frame -->
+  </div> <!-- /app-simulator-container -->
+
+  <!-- Application Interaction logic -->
+  <script src="app.js"></script>
+</body>
+</html>
