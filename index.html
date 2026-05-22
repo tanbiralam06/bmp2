@@ -42,7 +42,7 @@
         </div>
 
         <!-- MAIN LIST VIEW (BACKGROUND) -->
-        <div class="list-view-container">
+        <div class="list-view-container pushed">
           <div class="list-header">
             <div class="header-top-row">
               <div>
@@ -208,21 +208,24 @@
 
         </div>
 
-        <!-- DETAILED BOTTOM SHEET OVERLAY -->
-        <div class="detail-sheet expanded" id="detailSheet">
-          <div class="sheet-drag-area" id="sheetDragArea">
-            <div class="sheet-drag-handle"></div>
-          </div>
+        <!-- DETAILED DASHBOARD PAGE -->
+        <div class="detail-page active" id="detailPage">
 
           <div class="sheet-header-row">
-            <div>
-              <h2 class="sheet-title" id="activeZoneTitle">NICU Ward 2</h2>
-              <span class="sheet-subtitle" id="activeZoneSubtitle">AeroShield UV-C Purifier</span>
-            </div>
-            <div class="sheet-segment-control">
-              <button class="segment-btn active" data-tab="controls">Controls</button>
-              <button class="segment-btn" data-tab="analytics">Analytics</button>
-              <button class="segment-btn" data-tab="sensors">Sensors</button>
+            <button class="back-btn" id="backToZonesBtn" aria-label="Back to Zones">
+              <i data-lucide="chevron-left"></i>
+              <span>Back</span>
+            </button>
+            <div class="header-details-container">
+              <div>
+                <h2 class="sheet-title" id="activeZoneTitle">NICU Ward 2</h2>
+                <span class="sheet-subtitle" id="activeZoneSubtitle">AeroShield UV-C Purifier</span>
+              </div>
+              <div class="sheet-segment-control">
+                <button class="segment-btn active" data-tab="controls">Controls</button>
+                <button class="segment-btn" data-tab="analytics">Analytics</button>
+                <button class="segment-btn" data-tab="sensors">Sensors</button>
+              </div>
             </div>
           </div>
 

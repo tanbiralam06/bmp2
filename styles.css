@@ -117,6 +117,12 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.list-view-container.pushed {
+  transform: translateX(-20%);
+  opacity: 0.5;
 }
 
 .list-header {
@@ -271,9 +277,9 @@ body {
 /* ========================================================= */
 /* DETAILED BOTTOM SHEET */
 /* ========================================================= */
-.detail-sheet {
+.detail-page {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   width: 100%;
   height: 100%;
@@ -285,35 +291,69 @@ body {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transform: translateY(100%);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translateX(100%);
   padding-top: 44px; /* safe area padding for status bar and notch */
 }
 
-.detail-sheet.expanded {
-  transform: translateY(0);
+.detail-page.active {
+  transform: translateX(0);
 }
 
-.sheet-drag-area {
-  width: 100%;
-  padding: 12px 0;
-  display: flex;
-  justify-content: center;
-  cursor: grab;
+/* Premium Clinical Back Button */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 6px 12px 6px 8px;
+  border-radius: 20px;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.sheet-drag-handle {
-  width: 40px;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 10px;
+.back-btn i {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.back-btn:hover i {
+  color: #fff;
+  transform: translateX(-2px);
+}
+
+.back-btn:active {
+  transform: scale(0.95);
 }
 
 .sheet-header-row {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 24px 16px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.header-details-container {
+  display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 0 24px 16px;
+  width: 100%;
 }
 
 .sheet-title {
@@ -1939,8 +1979,23 @@ body.light-mode .add-device-btn {
   color: var(--text-primary);
 }
 
-body.light-mode .sheet-drag-handle {
-  background: rgba(0, 0, 0, 0.2);
+body.light-mode .back-btn {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.06);
+  color: var(--text-primary);
+}
+
+body.light-mode .back-btn i {
+  color: var(--text-secondary);
+}
+
+body.light-mode .back-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--text-primary);
+}
+
+body.light-mode .back-btn:hover i {
+  color: var(--text-primary);
 }
 
 body.light-mode .segment-btn {

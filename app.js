@@ -437,35 +437,19 @@ document.addEventListener('DOMContentLoaded', () => {
       bindZoneItemEvents(item);
     });
 
-    // Sheet Drag to toggle expand
-    const dragArea = document.getElementById('sheetDragArea');
-    const detailSheet = document.getElementById('detailSheet');
-    dragArea.addEventListener('click', () => {
-      detailSheet.classList.toggle('expanded');
-      
-      // Sync bottom dock button highlight
-      const dockBtns = document.querySelectorAll('.dock-btn');
-      if (!detailSheet.classList.contains('expanded')) {
-        // Collapsed: set home as active
-        dockBtns.forEach(b => b.classList.remove('active'));
+    // Premium Clinical Back Button listener
+    const backToZonesBtn = document.getElementById('backToZonesBtn');
+    const detailPage = document.getElementById('detailPage');
+    
+    if (backToZonesBtn) {
+      backToZonesBtn.addEventListener('click', () => {
         const homeBtn = document.querySelector('.dock-btn[data-tab="home"]');
-        if (homeBtn) homeBtn.classList.add('active');
-      } else {
-        // Expanded: sync active tab
-        const activeSegment = document.querySelector('.segment-btn.active');
-        if (activeSegment) {
-          const activeTab = activeSegment.getAttribute('data-tab');
-          dockBtns.forEach(b => {
-            if (b.getAttribute('data-tab') === activeTab) {
-              dockBtns.forEach(x => x.classList.remove('active'));
-              b.classList.add('active');
-            }
-          });
+        if (homeBtn) {
+          homeBtn.click();
         }
-      }
-
-      triggerHaptic(8);
-    });
+        triggerHaptic(8);
+      });
+    }
 
     // Bottom Navigation Dock interaction
     const dockBtns = document.querySelectorAll('.dock-btn');
@@ -481,20 +465,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const listView = document.querySelector('.list-view-container');
 
         if (targetTab === 'home') {
-          // Hide account, show list, collapse details sheet
+          // Hide account, show list, slide back detail page
           accountView.classList.add('hidden');
           listView.classList.remove('hidden');
-          detailSheet.classList.remove('expanded');
+          if (detailPage) detailPage.classList.remove('active');
+          listView.classList.remove('pushed');
         } else if (targetTab === 'account') {
-          // Hide list, show account, collapse details sheet
+          // Hide list, show account, deactivate detail page
           listView.classList.add('hidden');
           accountView.classList.remove('hidden');
-          detailSheet.classList.remove('expanded');
+          if (detailPage) detailPage.classList.remove('active');
+          listView.classList.remove('pushed');
         } else {
-          // Show list, hide account, expand details sheet
+          // Show list, hide account, show detail page active horizontal push
           listView.classList.remove('hidden');
           accountView.classList.add('hidden');
-          detailSheet.classList.add('expanded');
+          if (detailPage) detailPage.classList.add('active');
+          listView.classList.add('pushed');
 
           // Map dock button selection to detail sheet tabs
           const segmentBtns = document.querySelectorAll('.segment-btn');
@@ -771,8 +758,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Open Wizard
     addDeviceBtn.addEventListener('click', () => {
-      // Close detail sheet first
-      document.getElementById('detailSheet').classList.remove('expanded');
+      // Close detail page first
+      const detailPage = document.getElementById('detailPage');
+      const listView = document.querySelector('.list-view-container');
+      if (detailPage) detailPage.classList.remove('active');
+      if (listView) listView.classList.remove('pushed');
+
+      // Set home as active dock tab
+      const dockBtns = document.querySelectorAll('.dock-btn');
+      dockBtns.forEach(b => b.classList.remove('active'));
+      const homeBtn = document.querySelector('.dock-btn[data-tab="home"]');
+      if (homeBtn) homeBtn.classList.add('active');
 
       // Reset state and open
       goToStep(1);
