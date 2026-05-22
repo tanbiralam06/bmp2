@@ -282,10 +282,35 @@
 
             <!-- TAB 2: ANALYTICS CENTER -->
             <div class="tab-pane" id="tabAnalytics">
+              
+              <!-- Metric Selector -->
               <div class="analytics-metrics-toggle">
-                <button class="metric-toggle-btn active" data-metric="pss">Pathogen Safety (PSS)</button>
-                <button class="metric-toggle-btn" data-metric="bacteria">Bacterial Load (CFU)</button>
-                <button class="metric-toggle-btn" data-metric="pm25">PM2.5 Dust (µg)</button>
+                <button class="metric-toggle-btn active" data-metric="pss">Pathogen (PSS)</button>
+                <button class="metric-toggle-btn" data-metric="bacteria">Bacteria (CFU)</button>
+                <button class="metric-toggle-btn" data-metric="pm25">PM 2.5 (µg)</button>
+              </div>
+
+              <!-- X-Style Timeframe Selector -->
+              <div class="analytics-time-toggle">
+                <button class="time-toggle-btn active" data-time="7d">7D</button>
+                <button class="time-toggle-btn" data-time="1m">1M</button>
+                <button class="time-toggle-btn" data-time="3m">3M</button>
+                <button class="time-toggle-btn" data-time="custom">Custom</button>
+              </div>
+
+              <!-- Collapsible Custom Date Picker Widget -->
+              <div class="custom-date-picker hidden" id="customDatePicker">
+                <div class="picker-inputs-row">
+                  <div class="picker-field">
+                    <label for="pickerStart">START</label>
+                    <input type="date" id="pickerStart" value="2026-05-15">
+                  </div>
+                  <div class="picker-field">
+                    <label for="pickerEnd">END</label>
+                    <input type="date" id="pickerEnd" value="2026-05-22">
+                  </div>
+                </div>
+                <button class="btn-apply-range" id="applyRangeBtn">Apply Custom Range</button>
               </div>
 
               <!-- THE CHART -->

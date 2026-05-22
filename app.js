@@ -135,6 +135,84 @@ const initApp = () => {
   let v4ChartInstance = null;
   let activeZoneName = "NICU Ward 2";
   let activeMetric = "pss";
+  let activeTimeframe = "7d";
+  let customStartDate = "2026-05-15";
+  let customEndDate = "2026-05-22";
+
+  // Dynamic telemetry scale and dataset generator
+  function generateTimeframeData(zoneName, metricName, timeframe) {
+    const zone = zonesData[zoneName];
+    if (!zone) return { labels: [], data: [] };
+
+    // Seed base data from mock zonesData (7 points)
+    const base7D = zone[metricName].chartData; 
+
+    let minVal = 50, maxVal = 100;
+    if (metricName === 'bacteria') {
+      minVal = 2; maxVal = 25;
+    } else if (metricName === 'pm25') {
+      minVal = 1; maxVal = 15;
+    }
+
+    // Deterministic walk generator for natural layout variations
+    function getSeededRandomWalk(length, initialVal, min, max, variance = 3) {
+      const arr = [initialVal];
+      let curr = initialVal;
+      for (let i = 1; i < length; i++) {
+        const change = (Math.sin(i * 0.5) * variance) + ((Math.cos(i * 0.8) * variance) * 0.5);
+        curr = Math.max(min, Math.min(max, Math.round(curr + change)));
+        arr.push(curr);
+      }
+      return arr;
+    }
+
+    if (timeframe === '7d') {
+      return {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        data: base7D
+      };
+    } else if (timeframe === '1m') {
+      const labels = [];
+      const now = new Date("2026-05-22");
+      for (let i = 29; i >= 0; i -= 3) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        labels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+      }
+      const data = getSeededRandomWalk(10, base7D[0], minVal, maxVal, metricName === 'pss' ? 1.5 : 2.5);
+      data[9] = base7D[base7D.length - 1];
+      return { labels, data };
+    } else if (timeframe === '3m') {
+      const labels = [];
+      const now = new Date("2026-05-22");
+      for (let i = 89; i >= 0; i -= 10) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        labels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+      }
+      const data = getSeededRandomWalk(9, base7D[0], minVal, maxVal, metricName === 'pss' ? 2 : 4);
+      data[8] = base7D[base7D.length - 1];
+      return { labels, data };
+    } else if (timeframe === 'custom') {
+      const start = new Date(customStartDate);
+      const end = new Date(customEndDate);
+      const diffTime = Math.abs(end - start);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      
+      const daysCount = Math.max(2, Math.min(10, diffDays));
+      const labels = [];
+      for (let i = 0; i < daysCount; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        labels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+      }
+      const data = getSeededRandomWalk(daysCount, base7D[0], minVal, maxVal, metricName === 'pss' ? 2 : 3);
+      data[daysCount - 1] = base7D[base7D.length - 1];
+      return { labels, data };
+    }
+
+    return { labels: [], data: [] };
+  }
 
   // Initialize the Chart.js Canvas
   function initV4Chart() {
@@ -145,56 +223,85 @@ const initApp = () => {
     }
     const ctx = chartEl.getContext('2d');
 
-    // Create initial gradient
+    // Create initial linear gradient
     const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-    gradient.addColorStop(0, 'rgba(217, 70, 239, 0.4)'); // Purple
+    gradient.addColorStop(0, 'rgba(217, 70, 239, 0.25)'); // purple
+    gradient.addColorStop(0.5, 'rgba(217, 70, 239, 0.05)');
     gradient.addColorStop(1, 'rgba(217, 70, 239, 0.0)');
+
+    const chartDataObj = generateTimeframeData("NICU Ward 2", "pss", "7d");
 
     v4ChartInstance = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: ['00:00', '06:00', '12:00', '18:00', '20:00', '22:00', 'Now'],
+        labels: chartDataObj.labels,
         datasets: [{
           label: 'Pathogen Safety (PSS)',
-          data: zonesData["NICU Ward 2"].pss.chartData,
-          borderColor: '#D946EF', // Bright purple line
+          data: chartDataObj.data,
+          borderColor: '#D946EF', // purple
           backgroundColor: gradient,
-          borderWidth: 3,
+          borderWidth: 4,
           tension: 0.4,
           fill: true,
-          pointBackgroundColor: '#fff',
+          pointBackgroundColor: '#FFFFFF',
           pointBorderColor: '#D946EF',
-          pointBorderWidth: 2,
-          pointRadius: 4,
-          pointHoverRadius: 6
+          pointBorderWidth: 3,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointHoverBackgroundColor: '#D946EF',
+          pointHoverBorderColor: '#FFFFFF',
+          pointHoverBorderWidth: 3
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        plugins: { 
+          legend: { display: false }, 
+          tooltip: { enabled: true } 
+        },
         scales: {
           y: {
-            grid: { color: 'rgba(255,255,255,0.05)' },
+            grid: { 
+              color: 'rgba(255, 255, 255, 0.03)',
+              borderDash: [5, 5],
+              drawBorder: false
+            },
             min: 50, max: 100,
-            ticks: { color: '#8E8E93', stepSize: 10 }
+            ticks: { 
+              color: '#8E8E93', 
+              stepSize: 10,
+              font: {
+                family: "'Outfit', sans-serif",
+                size: 11,
+                weight: '500'
+              }
+            }
           },
           x: {
-            grid: { color: 'rgba(255,255,255,0.05)' },
-            ticks: { color: '#8E8E93', maxTicksLimit: 4 }
+            grid: { 
+              display: false
+            },
+            ticks: { 
+              color: '#8E8E93',
+              font: {
+                family: "'Outfit', sans-serif",
+                size: 11,
+                weight: '500'
+              }
+            }
           }
         }
       }
     });
   }
 
-  // Animating dataset and scales swapping for Chart.js
+  // Swapping dynamic scales & gradients for Chart.js
   function updateChart(zoneName, metricName) {
     const zone = zonesData[zoneName];
     if (!zone || !v4ChartInstance) return;
 
-    const metricData = zone[metricName];
-    if (!metricData) return;
+    const chartDataObj = generateTimeframeData(zoneName, metricName, activeTimeframe);
 
     const ctx = document.getElementById('v4Chart').getContext('2d');
     const gradient = ctx.createLinearGradient(0, 0, 0, 200);
@@ -208,7 +315,8 @@ const initApp = () => {
     if (metricName === 'pss') {
       borderColor = '#D946EF';
       label = 'Pathogen Safety (PSS)';
-      gradient.addColorStop(0, 'rgba(217, 70, 239, 0.4)');
+      gradient.addColorStop(0, 'rgba(217, 70, 239, 0.25)');
+      gradient.addColorStop(0.5, 'rgba(217, 70, 239, 0.05)');
       gradient.addColorStop(1, 'rgba(217, 70, 239, 0.0)');
       yMin = 50;
       yMax = 100;
@@ -216,26 +324,32 @@ const initApp = () => {
     } else if (metricName === 'bacteria') {
       borderColor = '#10B981';
       label = 'Bacterial Load (CFU/m³)';
-      gradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+      gradient.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
+      gradient.addColorStop(0.5, 'rgba(16, 185, 129, 0.05)');
       gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
       yMin = 0;
-      yMax = 50;
-      yStep = 10;
+      yMax = 25;
+      yStep = 5;
     } else if (metricName === 'pm25') {
       borderColor = '#3B82F6';
       label = 'PM2.5 Particulates (µg/m³)';
-      gradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+      gradient.addColorStop(0, 'rgba(59, 130, 246, 0.25)');
+      gradient.addColorStop(0.5, 'rgba(59, 130, 246, 0.05)');
       gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
       yMin = 0;
-      yMax = 30;
-      yStep = 5;
+      yMax = 15;
+      yStep = 3;
     }
 
+    // Set updated data, labels, colors
+    v4ChartInstance.data.labels = chartDataObj.labels;
     v4ChartInstance.data.datasets[0].label = label;
-    v4ChartInstance.data.datasets[0].data = metricData.chartData;
+    v4ChartInstance.data.datasets[0].data = chartDataObj.data;
     v4ChartInstance.data.datasets[0].borderColor = borderColor;
     v4ChartInstance.data.datasets[0].pointBorderColor = borderColor;
+    v4ChartInstance.data.datasets[0].pointHoverBackgroundColor = borderColor;
     v4ChartInstance.data.datasets[0].backgroundColor = gradient;
+    
     v4ChartInstance.options.scales.y.min = yMin;
     v4ChartInstance.options.scales.y.max = yMax;
     v4ChartInstance.options.scales.y.ticks.stepSize = yStep;
@@ -575,6 +689,44 @@ const initApp = () => {
         triggerHaptic(10);
       });
     });
+
+    // Timeframe Selector click handler
+    const timeframeBtns = document.querySelectorAll('.time-toggle-btn');
+    const customDatePicker = document.getElementById('customDatePicker');
+    
+    timeframeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        timeframeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        activeTimeframe = btn.getAttribute('data-time');
+        
+        if (activeTimeframe === 'custom') {
+          customDatePicker.classList.remove('hidden');
+        } else {
+          customDatePicker.classList.add('hidden');
+        }
+
+        updateChart(activeZoneName, activeMetric);
+        triggerHaptic(10);
+      });
+    });
+
+    // Apply Custom Range click handler
+    const applyRangeBtn = document.getElementById('applyRangeBtn');
+    const pickerStart = document.getElementById('pickerStart');
+    const pickerEnd = document.getElementById('pickerEnd');
+
+    if (applyRangeBtn && pickerStart && pickerEnd) {
+      applyRangeBtn.addEventListener('click', () => {
+        customStartDate = pickerStart.value;
+        customEndDate = pickerEnd.value;
+
+        updateChart(activeZoneName, activeMetric);
+        showNotificationOverlay(`Applied custom range: ${customStartDate} to ${customEndDate}`);
+        triggerHaptic(15);
+      });
+    }
 
     // Controls System Power Toggle
     const powerBtn = document.getElementById('powerBtn');
@@ -1085,18 +1237,14 @@ const initApp = () => {
       scales.y.ticks.color = '#475569';
       scales.y.grid.color = 'rgba(0, 0, 0, 0.06)';
       scales.x.grid.color = 'rgba(0, 0, 0, 0.06)';
-
-      v4ChartInstance.data.datasets[0].pointBorderColor = '#FFFFFF';
     } else {
       scales.x.ticks.color = '#8E8E93';
       scales.y.ticks.color = '#8E8E93';
       scales.y.grid.color = 'rgba(255, 255, 255, 0.05)';
       scales.x.grid.color = 'rgba(255, 255, 255, 0.05)';
-
-      v4ChartInstance.data.datasets[0].pointBorderColor = '#D946EF';
     }
 
-    v4ChartInstance.update();
+    updateChart(activeZoneName, activeMetric);
   }
 
   function showNotificationOverlay(msg) {
