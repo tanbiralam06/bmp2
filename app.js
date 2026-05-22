@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+const initApp = () => {
 
   // V4 Mock Data for Zones containing control, analytics, and sensor datasets
   const zonesData = {
@@ -138,7 +138,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize the Chart.js Canvas
   function initV4Chart() {
-    const ctx = document.getElementById('v4Chart').getContext('2d');
+    const chartEl = document.getElementById('v4Chart');
+    if (!chartEl || typeof Chart === 'undefined') {
+      console.warn("Chart.js library is not loaded or canvas not found.");
+      return;
+    }
+    const ctx = chartEl.getContext('2d');
 
     // Create initial gradient
     const gradient = ctx.createLinearGradient(0, 0, 0, 200);
@@ -309,7 +314,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (zone.isPurging) {
       purgeBtn.classList.add('active');
       purgeBtn.querySelector('span').textContent = "Cancel";
-      purgeBtn.querySelector('i').setAttribute('data-lucide', 'x');
+      const purgeIcon = purgeBtn.querySelector('i, svg');
+      if (purgeIcon) purgeIcon.setAttribute('data-lucide', 'x');
       countdownBox.classList.remove('hidden');
 
       const minutes = Math.floor(zone.purgeTimeRemaining / 60);
@@ -323,7 +329,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       purgeBtn.classList.remove('active');
       purgeBtn.querySelector('span').textContent = "Purge";
-      purgeBtn.querySelector('i').setAttribute('data-lucide', 'zap');
+      const purgeIcon = purgeBtn.querySelector('i, svg');
+      if (purgeIcon) purgeIcon.setAttribute('data-lucide', 'zap');
       countdownBox.classList.add('hidden');
 
       // Unlock inputs
@@ -331,7 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
       uvSlider.disabled = false;
       fanButtons.forEach(btn => btn.disabled = false);
     }
-    lucide.createIcons();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
   }
 
   // Update telemetry and climate gauges in Sensors Tab
@@ -404,26 +411,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function bindZoneItemEvents(item) {
     item.addEventListener('click', (e) => {
-      // Dismiss Add Device sheet if open
-      const addDeviceSheet = document.getElementById('addDeviceSheet');
-      const modalOverlay = document.getElementById('modalOverlay');
-      if (addDeviceSheet.classList.contains('expanded')) {
-        addDeviceSheet.classList.remove('expanded');
-        modalOverlay.classList.remove('active');
-      }
+      console.log("Zone item clicked:", item.getAttribute('data-zone'));
+      try {
+        // Dismiss Add Device sheet if open
+        const addDeviceSheet = document.getElementById('addDeviceSheet');
+        const modalOverlay = document.getElementById('modalOverlay');
+        if (addDeviceSheet && addDeviceSheet.classList.contains('expanded')) {
+          addDeviceSheet.classList.remove('expanded');
+          modalOverlay.classList.remove('active');
+        }
 
-      // Update active list item highlighting
-      document.querySelectorAll('.zone-item').forEach(z => z.classList.remove('active'));
-      item.classList.add('active');
+        // Update active list item highlighting
+        document.querySelectorAll('.zone-item').forEach(z => z.classList.remove('active'));
+        item.classList.add('active');
 
-      // Load specific zone UI
-      const zoneName = item.getAttribute('data-zone');
-      updateZoneUI(zoneName);
+        // Load specific zone UI
+        const zoneName = item.getAttribute('data-zone');
+        updateZoneUI(zoneName);
 
-      // Programmatically trigger a click on the Controls (Dashboard) dock button
-      const controlsDockBtn = document.querySelector('.dock-btn[data-tab="controls"]');
-      if (controlsDockBtn) {
-        controlsDockBtn.click();
+        // Click the controls dock button to transition views and update active states
+        const controlsDockBtn = document.querySelector('.dock-btn[data-tab="controls"]');
+        if (controlsDockBtn) {
+          controlsDockBtn.click();
+        }
+      } catch (err) {
+        console.error("Error in bindZoneItemEvents click handler:", err);
+        alert("Zone Click Error: " + err.message);
       }
 
       triggerHaptic(10);
@@ -439,7 +452,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Premium Clinical Back Button listener
     const backToZonesBtn = document.getElementById('backToZonesBtn');
-    const detailPage = document.getElementById('detailPage');
     
     if (backToZonesBtn) {
       backToZonesBtn.addEventListener('click', () => {
@@ -463,6 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const accountView = document.getElementById('accountView');
         const listView = document.querySelector('.list-view-container');
+        const detailPage = document.getElementById('detailPage');
 
         if (targetTab === 'home') {
           // Hide account, show list, slide back detail page
@@ -937,7 +950,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Update central pairing icon based on protocol
       pairingIcon.setAttribute('data-lucide', protocol === 'wifi' ? 'wifi' : 'bluetooth');
-      lucide.createIcons();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
 
       const bleLogs = [
         { main: "Broadcasting BLE beacon...", sub: "Searching for local pairing request..." },
@@ -1061,7 +1074,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Bind dynamic events to new zone item
         bindZoneItemEvents(newZoneItem);
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
 
         // Increment count in header top row
         const currentCount = parseInt(zonesCount.textContent) || 4;
@@ -1172,7 +1185,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Initialize all elements & states
-  lucide.createIcons();
+  if (typeof lucide !== 'undefined') lucide.createIcons();
   updateClock();
   setInterval(updateClock, 1000);
   initV4Chart();
@@ -1182,4 +1195,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Load the initial zone visual states immediately
   updateZoneUI("NICU Ward 2");
 
-});
+};
+
+// Timing-robust application bootloader
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
