@@ -1,43 +1,146 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-  // V4 Mock Data for Zones
+  // V4 Mock Data for Zones containing control, analytics, and sensor datasets
   const zonesData = {
     "NICU Ward 2": {
-      chartData: [92, 84, 73, 68, 86, 100, 78],
-      avg: 92,
-      max: 100,
-      min: 68,
-      aiText: "Zone maintained stable pathogen safety score (Avg: 92 PSS) today. \n\nNote: Elevated PM2.5 of 12µg observed at 14:15 during shift change. Continue monitoring for variability and adjust exchange rate if necessary. Optimal UV sanitization detected."
+      pss: {
+        chartData: [95, 96, 94, 98, 97, 98, 98],
+        avg: 96,
+        max: 100,
+        min: 94
+      },
+      bacteria: {
+        chartData: [15, 12, 10, 6, 8, 4, 3],
+        avg: 8,
+        max: 15,
+        min: 3
+      },
+      pm25: {
+        chartData: [9, 8, 12, 7, 6, 5, 5],
+        avg: 7,
+        max: 12,
+        min: 5
+      },
+      aiText: "Zone maintained stable pathogen safety score (Avg: 96 PSS) today.\n\nNote: Elevated PM2.5 of 12µg observed at 14:15 during shift change. Continue monitoring for variability and adjust exchange rate if necessary. Optimal UV sanitization detected.",
+      power: true,
+      fanSpeed: "auto",
+      uvLevel: 85,
+      hepaLife: 94,
+      uvLampHours: 9240,
+      uvLampUsage: 8, // tube usage 8%
+      temp: "22.4",
+      humidity: "42.5",
+      voc: "0.02",
+      ach: "12.5",
+      cadr: "320"
     },
     "Operating Theater A": {
-      chartData: [98, 98, 97, 98, 98, 99, 98],
-      avg: 98,
-      max: 99,
-      min: 97,
-      aiText: "Sterile conditions maintained continuously. Exchange rate locked at 15 ACH. Pathogen load is near absolute zero. UV-C active."
+      pss: {
+        chartData: [82, 80, 84, 82, 81, 83, 82],
+        avg: 82,
+        max: 84,
+        min: 80
+      },
+      bacteria: {
+        chartData: [2, 1, 1, 0, 1, 0, 0],
+        avg: 1,
+        max: 2,
+        min: 0
+      },
+      pm25: {
+        chartData: [1, 2, 1, 1, 0, 1, 1],
+        avg: 1,
+        max: 2,
+        min: 0
+      },
+      aiText: "Sterile conditions maintained continuously. Exchange rate locked at 15 ACH. Pathogen load is near absolute zero. UV-C active.",
+      power: true,
+      fanSpeed: "high",
+      uvLevel: 95,
+      hepaLife: 98,
+      uvLampHours: 11050,
+      uvLampUsage: 45,
+      temp: "19.5",
+      humidity: "40.2",
+      voc: "0.01",
+      ach: "15.0",
+      cadr: "400"
     },
     "Embryology Lab": {
-      chartData: [95, 93, 94, 95, 96, 94, 95],
-      avg: 94,
-      max: 96,
-      min: 93,
-      aiText: "VOC levels slightly elevated during morning processing. Carbon filtration is engaged. Suggest monitoring temperature stability near incubators."
+      pss: {
+        chartData: [94, 95, 93, 94, 96, 94, 94],
+        avg: 94,
+        max: 96,
+        min: 93
+      },
+      bacteria: {
+        chartData: [4, 6, 5, 3, 2, 4, 3],
+        avg: 4,
+        max: 6,
+        min: 2
+      },
+      pm25: {
+        chartData: [3, 4, 5, 3, 2, 3, 2],
+        avg: 3,
+        max: 5,
+        min: 2
+      },
+      aiText: "VOC levels slightly elevated during morning processing. Carbon filtration is engaged. Suggest monitoring temperature stability near incubators.",
+      power: true,
+      fanSpeed: "med",
+      uvLevel: 70,
+      hepaLife: 89,
+      uvLampHours: 4210,
+      uvLampUsage: 21,
+      temp: "21.8",
+      humidity: "44.1",
+      voc: "0.04",
+      ach: "10.2",
+      cadr: "280"
     },
     "Main Lobby": {
-      chartData: [85, 70, 62, 65, 75, 80, 68],
-      avg: 70,
-      max: 85,
-      min: 62,
-      aiText: "High traffic detected. Pathogen score dipped to 62 during peak visiting hours. Increasing lobby fan speeds automatically."
+      pss: {
+        chartData: [68, 62, 65, 75, 80, 68, 68],
+        avg: 70,
+        max: 85,
+        min: 62
+      },
+      bacteria: {
+        chartData: [35, 42, 48, 28, 20, 30, 29],
+        avg: 33,
+        max: 48,
+        min: 20
+      },
+      pm25: {
+        chartData: [18, 22, 26, 15, 12, 17, 16],
+        avg: 18,
+        max: 26,
+        min: 12
+      },
+      aiText: "High traffic detected. Pathogen score dipped to 62 during peak visiting hours. Increasing lobby fan speeds automatically.",
+      power: true,
+      fanSpeed: "turbo",
+      uvLevel: 90,
+      hepaLife: 72,
+      uvLampHours: 14500,
+      uvLampUsage: 78,
+      temp: "24.1",
+      humidity: "48.2",
+      voc: "0.12",
+      ach: "8.5",
+      cadr: "240"
     }
   };
 
   let v4ChartInstance = null;
+  let activeZoneName = "NICU Ward 2";
+  let activeMetric = "pss";
 
+  // Initialize the Chart.js Canvas
   function initV4Chart() {
     const ctx = document.getElementById('v4Chart').getContext('2d');
-    
-    // Exact gradient from mockup
+
+    // Create initial gradient
     const gradient = ctx.createLinearGradient(0, 0, 0, 200);
     gradient.addColorStop(0, 'rgba(217, 70, 239, 0.4)'); // Purple
     gradient.addColorStop(1, 'rgba(217, 70, 239, 0.0)');
@@ -47,8 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
       data: {
         labels: ['00:00', '06:00', '12:00', '18:00', '20:00', '22:00', 'Now'],
         datasets: [{
-          label: 'Pathogen Safety',
-          data: zonesData["NICU Ward 2"].chartData,
+          label: 'Pathogen Safety (PSS)',
+          data: zonesData["NICU Ward 2"].pss.chartData,
           borderColor: '#D946EF', // Bright purple line
           backgroundColor: gradient,
           borderWidth: 3,
@@ -66,30 +169,237 @@ document.addEventListener('DOMContentLoaded', () => {
         maintainAspectRatio: false,
         plugins: { legend: { display: false }, tooltip: { enabled: false } },
         scales: {
-          y: { 
-            grid: { color: 'rgba(255,255,255,0.05)' }, 
-            min: 60, max: 120, 
-            ticks: { color: '#8E8E93', stepSize: 20 } 
+          y: {
+            grid: { color: 'rgba(255,255,255,0.05)' },
+            min: 50, max: 100,
+            ticks: { color: '#8E8E93', stepSize: 10 }
           },
-          x: { 
-            grid: { color: 'rgba(255,255,255,0.05)' }, 
-            ticks: { color: '#8E8E93', maxTicksLimit: 4 } 
+          x: {
+            grid: { color: 'rgba(255,255,255,0.05)' },
+            ticks: { color: '#8E8E93', maxTicksLimit: 4 }
           }
         }
       }
     });
   }
 
-  function updateZoneData(zoneName) {
-    const data = zonesData[zoneName];
-    if(!data) return;
+  // Animating dataset and scales swapping for Chart.js
+  function updateChart(zoneName, metricName) {
+    const zone = zonesData[zoneName];
+    if (!zone || !v4ChartInstance) return;
 
-    // Update Chart
-    v4ChartInstance.data.datasets[0].data = data.chartData;
+    const metricData = zone[metricName];
+    if (!metricData) return;
+
+    const ctx = document.getElementById('v4Chart').getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+
+    let borderColor = '#D946EF';
+    let label = 'Pathogen Safety';
+    let yMin = 50;
+    let yMax = 100;
+    let yStep = 10;
+
+    if (metricName === 'pss') {
+      borderColor = '#D946EF';
+      label = 'Pathogen Safety (PSS)';
+      gradient.addColorStop(0, 'rgba(217, 70, 239, 0.4)');
+      gradient.addColorStop(1, 'rgba(217, 70, 239, 0.0)');
+      yMin = 50;
+      yMax = 100;
+      yStep = 10;
+    } else if (metricName === 'bacteria') {
+      borderColor = '#10B981';
+      label = 'Bacterial Load (CFU/m³)';
+      gradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+      gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+      yMin = 0;
+      yMax = 50;
+      yStep = 10;
+    } else if (metricName === 'pm25') {
+      borderColor = '#3B82F6';
+      label = 'PM2.5 Particulates (µg/m³)';
+      gradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+      gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+      yMin = 0;
+      yMax = 30;
+      yStep = 5;
+    }
+
+    v4ChartInstance.data.datasets[0].label = label;
+    v4ChartInstance.data.datasets[0].data = metricData.chartData;
+    v4ChartInstance.data.datasets[0].borderColor = borderColor;
+    v4ChartInstance.data.datasets[0].pointBorderColor = borderColor;
+    v4ChartInstance.data.datasets[0].backgroundColor = gradient;
+    v4ChartInstance.options.scales.y.min = yMin;
+    v4ChartInstance.options.scales.y.max = yMax;
+    v4ChartInstance.options.scales.y.ticks.stepSize = yStep;
+
     v4ChartInstance.update();
+  }
 
-    // Update AI Text
-    document.getElementById('aiSummaryText').innerHTML = data.aiText.replace(/\n/g, '<br>');
+  // Update entire detail dashboard elements for the selected zone
+  function updateZoneUI(zoneName) {
+    activeZoneName = zoneName;
+    const zone = zonesData[zoneName];
+    if (!zone) return;
+
+    // 1. Update Title and Subtitle in Detail Sheet Header
+    document.getElementById('activeZoneTitle').textContent = zoneName;
+    const subtitleElement = document.getElementById('activeZoneSubtitle');
+    if (zoneName.toLowerCase().includes('sensor') || (zone.cadr === undefined && zone.uvLevel === undefined)) {
+      subtitleElement.textContent = "BioMonitor Air Sensor";
+    } else {
+      subtitleElement.textContent = "AeroShield UV-C Purifier";
+    }
+
+    // 2. Update AI Summary Text
+    document.getElementById('aiSummaryText').innerHTML = zone.aiText.replace(/\n/g, '<br>');
+
+    // 3. Update Chart
+    updateChart(zoneName, activeMetric);
+
+    // 4. Update Controls Tab States
+    updateControlsUI(zone);
+
+    // 5. Update Telemetry Tab States
+    updateTelemetryUI(zone);
+  }
+
+  // Sync interactive inputs inside Controls Tab
+  function updateControlsUI(zone) {
+    const powerBtn = document.getElementById('powerBtn');
+    const powerText = document.getElementById('powerText');
+    const fanValIndicator = document.getElementById('fanValIndicator');
+    const uvValIndicator = document.getElementById('uvValIndicator');
+    const uvSlider = document.getElementById('uvSlider');
+    const purgeBtn = document.getElementById('purgeBtn');
+    const countdownBox = document.getElementById('purgeCountdownBox');
+    const countdownClock = document.getElementById('countdownClock');
+
+    // Power
+    if (zone.power) {
+      powerBtn.classList.add('active');
+      powerText.textContent = "Active";
+    } else {
+      powerBtn.classList.remove('active');
+      powerText.textContent = "Off";
+    }
+
+    // Fan Speed button segment
+    const fanButtons = document.querySelectorAll('.fan-segment-btn');
+    fanButtons.forEach(btn => {
+      if (btn.getAttribute('data-speed') === zone.fanSpeed) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+    fanValIndicator.textContent = zone.fanSpeed.toUpperCase();
+
+    // UV Level slider
+    uvSlider.value = zone.uvLevel;
+    let uvGlowText = "Off";
+    if (zone.uvLevel > 80) uvGlowText = `${zone.uvLevel}% (High)`;
+    else if (zone.uvLevel > 40) uvGlowText = `${zone.uvLevel}% (Medium)`;
+    else if (zone.uvLevel > 0) uvGlowText = `${zone.uvLevel}% (Low)`;
+    uvValIndicator.textContent = uvGlowText;
+
+    // Purge timer overlay and locking
+    if (zone.isPurging) {
+      purgeBtn.classList.add('active');
+      purgeBtn.querySelector('span').textContent = "Cancel";
+      purgeBtn.querySelector('i').setAttribute('data-lucide', 'x');
+      countdownBox.classList.remove('hidden');
+
+      const minutes = Math.floor(zone.purgeTimeRemaining / 60);
+      const seconds = zone.purgeTimeRemaining % 60;
+      countdownClock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+      // Lock inputs
+      powerBtn.disabled = true;
+      uvSlider.disabled = true;
+      fanButtons.forEach(btn => btn.disabled = true);
+    } else {
+      purgeBtn.classList.remove('active');
+      purgeBtn.querySelector('span').textContent = "Purge";
+      purgeBtn.querySelector('i').setAttribute('data-lucide', 'zap');
+      countdownBox.classList.add('hidden');
+
+      // Unlock inputs
+      powerBtn.disabled = false;
+      uvSlider.disabled = false;
+      fanButtons.forEach(btn => btn.disabled = false);
+    }
+    lucide.createIcons();
+  }
+
+  // Update telemetry and climate gauges in Sensors Tab
+  function updateTelemetryUI(zone) {
+    const hepaPercentVal = document.getElementById('hepaPercentVal');
+    const hepaCircle = document.getElementById('hepaProgressCircle');
+    const uvHoursVal = document.getElementById('uvHoursVal');
+    const uvProgressFill = document.getElementById('uvProgressFill');
+    const uvPercentVal = document.getElementById('uvPercentVal');
+    const tempVal = document.getElementById('tempVal');
+    const humidityVal = document.getElementById('humidityVal');
+    const vocVal = document.getElementById('vocVal');
+    const achVal = document.getElementById('achVal');
+    const cadrVal = document.getElementById('cadrVal');
+
+    // 1. HEPA SVG progress ring: perimeter = 2 * PI * r = 150.79
+    const perimeter = 150.79;
+    const hepaLife = zone.hepaLife || 100;
+    hepaPercentVal.textContent = `${hepaLife}%`;
+    const offset = perimeter * (1 - hepaLife / 100);
+    hepaCircle.setAttribute('stroke-dashoffset', offset);
+
+    const hepaCardStatus = hepaPercentVal.closest('.sensor-card').querySelector('.sensor-card-status');
+    if (hepaLife > 80) {
+      hepaCardStatus.className = "sensor-card-status green-text";
+      hepaCardStatus.textContent = "Excellent Condition";
+      hepaCircle.setAttribute('stroke', '#10B981');
+    } else if (hepaLife > 50) {
+      hepaCardStatus.className = "sensor-card-status text-yellow-500";
+      hepaCardStatus.textContent = "Good Condition";
+      hepaCircle.setAttribute('stroke', '#f59e0b');
+    } else {
+      hepaCardStatus.className = "sensor-card-status text-red-500";
+      hepaCardStatus.textContent = "Replace Filter Soon";
+      hepaCircle.setAttribute('stroke', '#EF4444');
+    }
+
+    // 2. UV Lamp hours and remaining tubes
+    uvHoursVal.textContent = `${(zone.uvLampHours || 0).toLocaleString()} h`;
+    const uvProgress = zone.uvLampUsage || 0;
+    uvProgressFill.style.width = `${uvProgress}%`;
+    uvPercentVal.textContent = `Tube Usage: ${uvProgress}%`;
+
+    // 3. Room Climate Temp & Humidity
+    tempVal.textContent = `${zone.temp}°C`;
+    humidityVal.textContent = `${zone.humidity}%`;
+
+    // 4. Carbon VOC ppm values
+    vocVal.textContent = `${zone.voc} ppm`;
+    const vocStatus = vocVal.closest('.sensor-card').querySelector('.sensor-card-status');
+    const vocDot = vocVal.closest('.sensor-card').querySelector('.status-dot');
+    const vocNum = parseFloat(zone.voc);
+    if (vocNum <= 0.05) {
+      vocStatus.textContent = "Pure Air Quality";
+      vocDot.className = "status-dot green";
+    } else if (vocNum <= 0.2) {
+      vocStatus.textContent = "Moderate Quality";
+      vocDot.className = "status-dot orange";
+    } else {
+      vocStatus.textContent = "High VOC Alert";
+      vocDot.className = "status-dot red";
+    }
+
+    // 5. Air Exchange ACH rate
+    achVal.textContent = `${zone.ach} ACH`;
+
+    // 6. CADR cleaner volumes
+    cadrVal.textContent = `${zone.cadr} CFM`;
   }
 
   function bindZoneItemEvents(item) {
@@ -103,15 +413,15 @@ document.addEventListener('DOMContentLoaded', () => {
         modalOverlay.classList.remove('active');
       }
 
-      // Update active class
+      // Update active list item highlighting
       document.querySelectorAll('.zone-item').forEach(z => z.classList.remove('active'));
       item.classList.add('active');
 
-      // Load data
+      // Load specific zone UI
       const zoneName = item.getAttribute('data-zone');
-      updateZoneData(zoneName);
+      updateZoneUI(zoneName);
 
-      // Expand sheet
+      // Expand slider sheet
       detailSheet.classList.add('expanded');
       triggerHaptic(10);
     });
@@ -124,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bindZoneItemEvents(item);
     });
 
-    // Sheet Drag to collapse
+    // Sheet Drag to toggle expand
     const dragArea = document.getElementById('sheetDragArea');
     const detailSheet = document.getElementById('detailSheet');
     dragArea.addEventListener('click', () => {
@@ -132,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
       triggerHaptic(8);
     });
 
-    // Dock interaction
+    // Bottom Navigation Dock interaction
     const dockBtns = document.querySelectorAll('.dock-btn');
     dockBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -140,6 +450,148 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.classList.add('active');
         triggerHaptic(10);
       });
+    });
+
+    // Segment Control Tabs (switching sheets)
+    const segmentBtns = document.querySelectorAll('.segment-btn');
+    segmentBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTabId = btn.getAttribute('data-tab');
+        segmentBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const tabPanes = document.querySelectorAll('.tab-pane');
+        tabPanes.forEach(pane => {
+          if (pane.id === `tab${targetTabId.charAt(0).toUpperCase() + targetTabId.slice(1)}`) {
+            pane.classList.add('active');
+          } else {
+            pane.classList.remove('active');
+          }
+        });
+
+        triggerHaptic(10);
+      });
+    });
+
+    // Analytics Metrics swapper
+    const metricBtns = document.querySelectorAll('.metric-toggle-btn');
+    metricBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        metricBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        activeMetric = btn.getAttribute('data-metric');
+        updateChart(activeZoneName, activeMetric);
+        triggerHaptic(10);
+      });
+    });
+
+    // Controls System Power Toggle
+    const powerBtn = document.getElementById('powerBtn');
+    powerBtn.addEventListener('click', () => {
+      const zone = zonesData[activeZoneName];
+      if (!zone || zone.isPurging) return;
+
+      zone.power = !zone.power;
+      updateControlsUI(zone);
+      triggerHaptic(12);
+    });
+
+    // Controls Air Exchange Speed Buttons
+    const fanBtns = document.querySelectorAll('.fan-segment-btn');
+    fanBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const zone = zonesData[activeZoneName];
+        if (!zone || zone.isPurging) return;
+
+        zone.fanSpeed = btn.getAttribute('data-speed');
+        updateControlsUI(zone);
+        triggerHaptic(8);
+      });
+    });
+
+    // Controls UV-C Slider Levels
+    const uvSlider = document.getElementById('uvSlider');
+    uvSlider.addEventListener('input', (e) => {
+      const zone = zonesData[activeZoneName];
+      if (!zone || zone.isPurging) return;
+
+      zone.uvLevel = parseInt(e.target.value);
+
+      const uvValIndicator = document.getElementById('uvValIndicator');
+      let uvGlowText = "Off";
+      if (zone.uvLevel > 80) uvGlowText = `${zone.uvLevel}% (High)`;
+      else if (zone.uvLevel > 40) uvGlowText = `${zone.uvLevel}% (Medium)`;
+      else if (zone.uvLevel > 0) uvGlowText = `${zone.uvLevel}% (Low)`;
+      uvValIndicator.textContent = uvGlowText;
+    });
+
+    uvSlider.addEventListener('change', () => {
+      triggerHaptic(10);
+    });
+
+    // Rapid Purge button logic
+    const purgeBtn = document.getElementById('purgeBtn');
+    purgeBtn.addEventListener('click', () => {
+      const zone = zonesData[activeZoneName];
+      if (!zone) return;
+
+      const currentPurgingZoneName = activeZoneName;
+
+      if (!zone.isPurging) {
+        // Start 15-Min Purge
+        zone.isPurging = true;
+        zone.purgeTimeRemaining = 900; // 15 mins in seconds
+        zone.originalFanSpeed = zone.fanSpeed;
+        zone.originalUvLevel = zone.uvLevel;
+        zone.originalPower = zone.power;
+
+        zone.fanSpeed = "turbo";
+        zone.uvLevel = 100;
+        zone.power = true;
+
+        updateControlsUI(zone);
+        triggerHaptic(20);
+
+        zone.purgeInterval = setInterval(() => {
+          zone.purgeTimeRemaining--;
+          if (zone.purgeTimeRemaining <= 0) {
+            clearInterval(zone.purgeInterval);
+            zone.purgeInterval = null;
+            zone.isPurging = false;
+
+            // Restore previous configurations
+            zone.fanSpeed = zone.originalFanSpeed;
+            zone.uvLevel = zone.originalUvLevel;
+            zone.power = zone.originalPower;
+
+            if (activeZoneName === currentPurgingZoneName) {
+              updateControlsUI(zone);
+            }
+            triggerHaptic(30);
+          } else {
+            if (activeZoneName === currentPurgingZoneName) {
+              const countdownClock = document.getElementById('countdownClock');
+              const minutes = Math.floor(zone.purgeTimeRemaining / 60);
+              const seconds = zone.purgeTimeRemaining % 60;
+              countdownClock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+          }
+        }, 1000);
+
+      } else {
+        // Cancel Purge
+        clearInterval(zone.purgeInterval);
+        zone.purgeInterval = null;
+        zone.isPurging = false;
+
+        zone.fanSpeed = zone.originalFanSpeed;
+        zone.uvLevel = zone.originalUvLevel;
+        zone.power = zone.originalPower;
+
+        updateControlsUI(zone);
+        triggerHaptic(15);
+      }
     });
   }
 
@@ -151,7 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const addDeviceSheet = document.getElementById('addDeviceSheet');
     const modalOverlay = document.getElementById('modalOverlay');
     const closeAddDeviceBtn = document.getElementById('closeAddDeviceBtn');
-    
+
     const stepViews = [
       document.getElementById('addStep1'),
       document.getElementById('addStep2'),
@@ -159,12 +611,12 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('addStep4')
     ];
     const stepDots = document.querySelectorAll('.step-dot');
-    
+
     // Step 1 Elements
     const deviceTypeCards = document.querySelectorAll('.device-type-card');
     const cancelStep1Btn = document.getElementById('cancelStep1Btn');
     const nextStep1Btn = document.getElementById('nextStep1Btn');
-    
+
     // Step 2 Elements
     const inputDeviceName = document.getElementById('inputDeviceName');
     const selectDeviceZone = document.getElementById('selectDeviceZone');
@@ -172,19 +624,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputNewZoneName = document.getElementById('inputNewZoneName');
     const backStep2Btn = document.getElementById('backStep2Btn');
     const nextStep2Btn = document.getElementById('nextStep2Btn');
-    
+
     // Step 3 Elements
     const pairingIcon = document.getElementById('pairingIcon');
     const pairingStatusMain = document.getElementById('pairingStatusMain');
     const pairingStatusSub = document.getElementById('pairingStatusSub');
     const cancelPairingBtn = document.getElementById('cancelPairingBtn');
-    
+
     // Step 4 Elements
     const summaryDeviceName = document.getElementById('summaryDeviceName');
     const summaryZoneName = document.getElementById('summaryZoneName');
     const summaryDeviceIp = document.getElementById('summaryDeviceIp');
     const doneBtn = document.getElementById('doneBtn');
-    
+
     // Header & List Elements
     const zonesCount = document.getElementById('zonesCount');
     const zonesList = document.getElementById('zonesList');
@@ -198,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
     addDeviceBtn.addEventListener('click', () => {
       // Close detail sheet first
       document.getElementById('detailSheet').classList.remove('expanded');
-      
+
       // Reset state and open
       goToStep(1);
       addDeviceSheet.classList.add('expanded');
@@ -231,7 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
         deviceTypeCards.forEach(c => c.classList.remove('active'));
         card.classList.add('active');
         selectedType = card.getAttribute('data-type');
-        
+
         // Auto-generate name based on type
         const randId = Math.floor(Math.random() * 900) + 100;
         if (selectedType === 'purifier') {
@@ -241,7 +693,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           inputDeviceName.value = `HepaForce Max ${randId}`;
         }
-        
+
         triggerHaptic(10);
       });
     });
@@ -298,15 +750,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const deviceName = inputDeviceName.value.trim();
         const zoneName = selectDeviceZone.value === 'NEW_ZONE' ? inputNewZoneName.value.trim() : selectDeviceZone.value;
         const protocol = document.querySelector('input[name="connProtocol"]:checked').value;
-        
+
         summaryDeviceName.textContent = deviceName;
         summaryZoneName.textContent = zoneName;
-        
+
         if (protocol === 'wifi') {
           summaryDeviceIp.textContent = `192.168.1.${Math.floor(Math.random() * 253) + 2}`;
         } else {
-          // generate random UUID style string
-          summaryDeviceIp.textContent = `BLE-UUID: ${Math.floor(Math.random()*100000).toString(16).toUpperCase()}-${Math.floor(Math.random()*100000).toString(16).toUpperCase()}`;
+          summaryDeviceIp.textContent = `BLE-UUID: ${Math.floor(Math.random() * 100000).toString(16).toUpperCase()}-${Math.floor(Math.random() * 100000).toString(16).toUpperCase()}`;
         }
       }
     }
@@ -316,7 +767,7 @@ document.addEventListener('DOMContentLoaded', () => {
       goToStep(2);
       triggerHaptic(12);
     });
-    
+
     backStep2Btn.addEventListener('click', () => {
       goToStep(1);
       triggerHaptic(8);
@@ -364,7 +815,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Pairing Simulation Logic
     function startPairingSequence() {
       const protocol = document.querySelector('input[name="connProtocol"]:checked').value;
-      
+
       // Update central pairing icon based on protocol
       pairingIcon.setAttribute('data-lucide', protocol === 'wifi' ? 'wifi' : 'bluetooth');
       lucide.createIcons();
@@ -392,7 +843,6 @@ document.addEventListener('DOMContentLoaded', () => {
       pairingTimer = setInterval(() => {
         logIndex++;
         if (logIndex < logs.length) {
-          // Fade text animation
           pairingStatusMain.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200 });
           pairingStatusMain.textContent = logs[logIndex].main;
           pairingStatusSub.textContent = logs[logIndex].sub;
@@ -400,9 +850,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           clearInterval(pairingTimer);
           pairingTimer = null;
-          // Successful Pairing Transition
           goToStep(4);
-          triggerHaptic(30); // Success pulse
+          triggerHaptic(30);
         }
       }, 950);
     }
@@ -412,20 +861,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const deviceName = inputDeviceName.value.trim();
       const isNewZone = selectDeviceZone.value === 'NEW_ZONE';
       const zoneName = isNewZone ? inputNewZoneName.value.trim() : selectDeviceZone.value;
-      
+
       const deviceTypeLabel = selectedType === 'purifier' ? 'AeroShield UV-C' : selectedType === 'sensor' ? 'BioMonitor Air' : 'HepaForce Max';
       const avatarIcon = selectedType === 'purifier' ? 'shield' : selectedType === 'sensor' ? 'wind' : 'fan';
       const accentRGB = selectedType === 'purifier' ? '217, 70, 239' : selectedType === 'sensor' ? '59, 130, 246' : '16, 185, 129';
       const accentHex = selectedType === 'purifier' ? '#D946EF' : selectedType === 'sensor' ? '#3B82F6' : '#10B981';
 
       if (isNewZone) {
-        // 1. Create Zone Data in zonesData object
-        const randomChart = Array.from({length: 7}, () => Math.floor(Math.random() * 15) + 82);
-        // Ensure average is calculated beautifully
-        const avgScore = Math.floor(randomChart.reduce((a,b)=>a+b)/7);
+        // 1. Create Zone Data in zonesData object with standard values
+        const randomChart = Array.from({ length: 7 }, () => Math.floor(Math.random() * 15) + 82);
+        const avgScore = Math.floor(randomChart.reduce((a, b) => a + b) / 7);
         const maxScore = Math.max(...randomChart);
         const minScore = Math.min(...randomChart);
-        
+
         let aiDescription = "";
         if (selectedType === 'purifier') {
           aiDescription = `Highly stable pathogen safety in ${zoneName} maintained by AeroShield UV-C.\n\nAI Insights: Dynamic sterilization cycle running perfectly. Continuous UV radiation intensity verified at 254nm. Suggest maintaining current exchange rates.`;
@@ -436,11 +884,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         zonesData[zoneName] = {
-          chartData: randomChart,
-          avg: avgScore,
-          max: maxScore,
-          min: minScore,
-          aiText: aiDescription
+          pss: {
+            chartData: randomChart,
+            avg: avgScore,
+            max: maxScore,
+            min: minScore
+          },
+          bacteria: {
+            chartData: Array.from({ length: 7 }, () => Math.floor(Math.random() * 20) + 5),
+            avg: 12,
+            max: 25,
+            min: 5
+          },
+          pm25: {
+            chartData: Array.from({ length: 7 }, () => Math.floor(Math.random() * 15) + 3),
+            avg: 8,
+            max: 18,
+            min: 3
+          },
+          aiText: aiDescription,
+          power: true,
+          fanSpeed: "auto",
+          uvLevel: 80,
+          hepaLife: 100,
+          uvLampHours: 120,
+          uvLampUsage: 1,
+          temp: "22.0",
+          humidity: "45.0",
+          voc: "0.01",
+          ach: "12.0",
+          cadr: "300"
         };
 
         // 2. Add to Zone dropdown for subsequent setups
@@ -469,7 +942,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
 
         zonesList.insertBefore(newZoneItem, zonesList.firstChild);
-        
+
         // Bind dynamic events to new zone item
         bindZoneItemEvents(newZoneItem);
         lucide.createIcons();
@@ -478,7 +951,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentCount = parseInt(zonesCount.textContent) || 4;
         zonesCount.textContent = (currentCount + 1) + " Active";
 
-        // Programmatic click to select, view details & chart!
+        // Programmatic click to select, view details & chart
         setTimeout(() => {
           newZoneItem.click();
         }, 300);
@@ -488,7 +961,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (zonesData[zoneName]) {
           zonesData[zoneName].aiText += `\n\n[System Update: Paired ${deviceName} (${deviceTypeLabel}) to this zone successfully. Optimizing sanitization parameters dynamically.]`;
         }
-        
+
         // Find existing list item and select it
         const existingItems = document.querySelectorAll('.zone-item');
         existingItems.forEach(item => {
@@ -517,12 +990,15 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('statusTime').textContent = `${strH}:${strM}`;
   }
 
-  // Initialize
+  // Initialize all elements & states
   lucide.createIcons();
   updateClock();
   setInterval(updateClock, 1000);
   initV4Chart();
   setupEvents();
   initAddDeviceFlow();
+
+  // Load the initial zone visual states immediately
+  updateZoneUI("NICU Ward 2");
 
 });

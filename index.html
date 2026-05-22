@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>qAMI V4 - List Driven UI</title>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Chart.js CDN -->
@@ -15,22 +19,25 @@
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body class="v4-body dark-mode">
 
   <!-- Apple Phone Frame Simulator -->
   <div class="app-simulator-container">
     <div class="phone-frame">
       <div class="phone-notch"></div>
-      
+
       <div class="phone-screen" id="v4Screen">
-        
+
         <!-- STATUS BAR -->
         <div class="status-bar">
           <span class="status-time" id="statusTime">16:54</span>
           <div class="status-icons">
             <i data-lucide="wifi" class="status-icon"></i>
             <i data-lucide="signal" class="status-icon"></i>
-            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'><path d='M2 6v12h16V6H2zm18 3v6h2V9h-2z'/></svg>" class="status-icon-battery" alt="battery">
+            <img
+              src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'><path d='M2 6v12h16V6H2zm18 3v6h2V9h-2z'/></svg>"
+              class="status-icon-battery" alt="battery">
           </div>
         </div>
 
@@ -52,7 +59,7 @@
               <input type="text" class="search-input" placeholder="Search">
             </div>
           </div>
-          
+
           <div class="zones-list" id="zonesList">
             <!-- Zone Item 1 -->
             <div class="zone-item active" data-zone="NICU Ward 2">
@@ -67,7 +74,7 @@
               </div>
               <i data-lucide="chevron-right" class="zone-chevron"></i>
             </div>
-            
+
             <!-- Zone Item 2 -->
             <div class="zone-item" data-zone="Operating Theater A">
               <div class="zone-avatar"><i data-lucide="activity"></i></div>
@@ -109,7 +116,7 @@
               </div>
               <i data-lucide="chevron-right" class="zone-chevron"></i>
             </div>
-            
+
             <div style="height: 200px;"></div>
           </div>
         </div>
@@ -119,33 +126,179 @@
           <div class="sheet-drag-area" id="sheetDragArea">
             <div class="sheet-drag-handle"></div>
           </div>
-          
+
           <div class="sheet-header-row">
-            <h2 class="sheet-title">Daily Air Quality Trend</h2>
-            <span class="sheet-subtitle">Smooth, 24h</span>
+            <div>
+              <h2 class="sheet-title" id="activeZoneTitle">NICU Ward 2</h2>
+              <span class="sheet-subtitle" id="activeZoneSubtitle">AeroShield UV-C Purifier</span>
+            </div>
+            <div class="sheet-segment-control">
+              <button class="segment-btn active" data-tab="controls">Controls</button>
+              <button class="segment-btn" data-tab="analytics">Analytics</button>
+              <button class="segment-btn" data-tab="sensors">Sensors</button>
+            </div>
           </div>
 
           <div class="sheet-content-scroll">
-            
-            <!-- THE CHART -->
-            <div class="chart-container">
-              <canvas id="v4Chart"></canvas>
+
+            <!-- TAB 1: CONTROLS DASHBOARD -->
+            <div class="tab-pane active" id="tabControls">
+              <div class="control-row power-console-row">
+                <span class="control-label">System Power State</span>
+                <button class="power-toggle-btn active" id="powerBtn" aria-label="Toggle Power">
+                  <i data-lucide="power"></i>
+                  <span id="powerText">Active</span>
+                </button>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-header">
+                  <span class="control-label">Air Exchange Speed</span>
+                  <span class="control-value-indicator" id="fanValIndicator">Auto</span>
+                </div>
+                <div class="fan-segments-container">
+                  <button class="fan-segment-btn" data-speed="low">Low</button>
+                  <button class="fan-segment-btn" data-speed="med">Med</button>
+                  <button class="fan-segment-btn" data-speed="high">High</button>
+                  <button class="fan-segment-btn active" data-speed="auto">Auto</button>
+                  <button class="fan-segment-btn" data-speed="turbo">Turbo</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-header">
+                  <span class="control-label">UV-C Disinfection Level</span>
+                  <span class="control-value-indicator" id="uvValIndicator">85% (High)</span>
+                </div>
+                <div class="slider-wrapper">
+                  <i data-lucide="sparkles" class="slider-icon uv-icon-glow"></i>
+                  <input type="range" min="0" max="100" value="85" class="custom-range-slider" id="uvSlider">
+                </div>
+              </div>
+
+              <div class="purge-timer-card">
+                <div class="purge-card-main">
+                  <div class="purge-info">
+                    <h4 class="purge-title">15-Min Pathogen Purge</h4>
+                    <p class="purge-desc">Forces exchange fan speed to Turbo and UV sanitization to Max for rapid air
+                      disinfection.</p>
+                  </div>
+                  <button class="purge-action-btn" id="purgeBtn">
+                    <i data-lucide="zap"></i>
+                    <span>Purge</span>
+                  </button>
+                </div>
+                <div class="purge-countdown-container hidden" id="purgeCountdownBox">
+                  <div class="countdown-clock" id="countdownClock">15:00</div>
+                  <span class="countdown-label">Rapid Air Purification In Progress...</span>
+                </div>
+              </div>
             </div>
 
-            <!-- AI COPILOT CARD -->
-            <div class="ai-summary-card">
-              <div class="ai-card-header">
-                <i data-lucide="sparkles" class="ai-sparkle"></i>
-                <h3 class="ai-card-title">AI Copilot: Environmental Summary</h3>
+            <!-- TAB 2: ANALYTICS CENTER -->
+            <div class="tab-pane" id="tabAnalytics">
+              <div class="analytics-metrics-toggle">
+                <button class="metric-toggle-btn active" data-metric="pss">Pathogen Safety (PSS)</button>
+                <button class="metric-toggle-btn" data-metric="bacteria">Bacterial Load (CFU)</button>
+                <button class="metric-toggle-btn" data-metric="pm25">PM2.5 Dust (µg)</button>
               </div>
-              <p class="ai-card-body" id="aiSummaryText">
-                Zone maintained stable pathogen safety score (Avg: 92 PSS) today. 
-                <br><br>
-                Note: Elevated PM2.5 of 12µg observed at 14:15 during shift change. Continue monitoring for variability and adjust exchange rate if necessary. Optimal UV sanitization detected.
-              </p>
-              <span class="ai-card-footer">Last updated: 16:52.</span>
+
+              <!-- THE CHART -->
+              <div class="chart-container">
+                <canvas id="v4Chart"></canvas>
+              </div>
+
+              <!-- AI COPILOT CARD -->
+              <div class="ai-summary-card">
+                <div class="ai-card-header">
+                  <i data-lucide="sparkles" class="ai-sparkle"></i>
+                  <h3 class="ai-card-title">AI Copilot: Environmental Summary</h3>
+                </div>
+                <p class="ai-card-body" id="aiSummaryText">
+                  Zone maintained stable pathogen safety score (Avg: 92 PSS) today.
+                  <br><br>
+                  Note: Elevated PM2.5 of 12µg observed at 14:15 during shift change. Continue monitoring for
+                  variability and adjust exchange rate if necessary. Optimal UV sanitization detected.
+                </p>
+                <span class="ai-card-footer">Last updated: 16:52.</span>
+              </div>
             </div>
-            
+
+            <!-- TAB 3: TELEMETRY SENSOR GRID -->
+            <div class="tab-pane" id="tabSensors">
+              <div class="sensors-grid">
+
+                <!-- HEPA Filter Life Widget -->
+                <div class="sensor-card">
+                  <span class="sensor-card-label">HEPA Filter Life</span>
+                  <div class="sensor-gauge-container">
+                    <svg class="progress-ring" width="60" height="60">
+                      <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="4"
+                        fill="transparent" r="24" cx="30" cy="30" />
+                      <circle class="progress-ring-circle" id="hepaProgressCircle" stroke="#10B981" stroke-width="4"
+                        fill="transparent" r="24" cx="30" cy="30" stroke-dasharray="150.79" stroke-dashoffset="9.04" />
+                    </svg>
+                    <span class="gauge-percentage" id="hepaPercentVal">94%</span>
+                  </div>
+                  <span class="sensor-card-status green-text">Excellent Condition</span>
+                </div>
+
+                <!-- UV Lamp Health Widget -->
+                <div class="sensor-card">
+                  <span class="sensor-card-label">UV-C Lamp Health</span>
+                  <div class="sensor-card-metric-large violet-glow" id="uvHoursVal">9,240 h</div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="uvProgressFill" style="width: 92%; background: #D946EF;"></div>
+                  </div>
+                  <span class="sensor-card-status" id="uvPercentVal">Tube Usage: 8%</span>
+                </div>
+
+                <!-- Temp & Humidity Matrix -->
+                <div class="sensor-card">
+                  <span class="sensor-card-label">Room Climate</span>
+                  <div class="climate-readings">
+                    <div class="climate-reading-item">
+                      <i data-lucide="thermometer" class="climate-icon"></i>
+                      <span class="climate-val" id="tempVal">22.4°C</span>
+                    </div>
+                    <div class="climate-reading-item">
+                      <i data-lucide="droplets" class="climate-icon"></i>
+                      <span class="climate-val" id="humidityVal">42.5%</span>
+                    </div>
+                  </div>
+                  <span class="sensor-card-status">Climate is stable</span>
+                </div>
+
+                <!-- VOC Gas Particle Sensor -->
+                <div class="sensor-card">
+                  <span class="sensor-card-label">Carbon VOCs</span>
+                  <div class="sensor-card-metric-large green-glow" id="vocVal">0.02 ppm</div>
+                  <div class="status-indicator-dot-row">
+                    <span class="status-dot green"></span>
+                    <span class="sensor-card-status">Pure Air Quality</span>
+                  </div>
+                </div>
+
+                <!-- Air Exchange Rate ACH -->
+                <div class="sensor-card">
+                  <span class="sensor-card-label">Exchange Rate</span>
+                  <div class="sensor-card-metric-large blue-glow" id="achVal">12.5 ACH</div>
+                  <div class="status-indicator-dot-row">
+                    <span class="status-dot blue animate-pulse-dot"></span>
+                    <span class="sensor-card-status">Optimal exchange</span>
+                  </div>
+                </div>
+
+                <!-- CADR Purifying Volume -->
+                <div class="sensor-card">
+                  <span class="sensor-card-label">CADR Volume</span>
+                  <div class="sensor-card-metric-large orange-glow" id="cadrVal">320 CFM</div>
+                  <span class="sensor-card-status">Clean Air Volume</span>
+                </div>
+
+              </div>
+            </div>
+
             <div style="height: 120px;"></div>
           </div>
         </div>
@@ -170,12 +323,13 @@
           </div>
 
           <div class="add-sheet-content">
-            
+
             <!-- STEP 1: SELECT DEVICE TYPE -->
             <div class="add-step-view active" id="addStep1">
               <h3 class="step-instruction">Select Device Type</h3>
-              <p class="step-description">Choose the type of qAMI hardware you want to pair and deploy in your facility.</p>
-              
+              <p class="step-description">Choose the type of qAMI hardware you want to pair and deploy in your facility.
+              </p>
+
               <div class="device-type-grid">
                 <div class="device-type-card active" data-type="purifier">
                   <div class="card-icon-wrapper purifier-glow">
@@ -184,7 +338,7 @@
                   <h4 class="card-title">AeroShield UV-C</h4>
                   <p class="card-desc">Active germicidal UV-C purification & air sterilization.</p>
                 </div>
-                
+
                 <div class="device-type-card" data-type="sensor">
                   <div class="card-icon-wrapper sensor-glow">
                     <i data-lucide="wind" class="card-icon"></i>
@@ -192,7 +346,7 @@
                   <h4 class="card-title">BioMonitor Air</h4>
                   <p class="card-desc">High-precision laser PM2.5, VOC, and CO2 monitoring.</p>
                 </div>
-                
+
                 <div class="device-type-card" data-type="filter">
                   <div class="card-icon-wrapper filter-glow">
                     <i data-lucide="fan" class="card-icon"></i>
@@ -201,7 +355,7 @@
                   <p class="card-desc">Multi-stage cleanroom-grade HEPA filtration system.</p>
                 </div>
               </div>
-              
+
               <div class="step-actions">
                 <button class="btn btn-secondary" id="cancelStep1Btn">Cancel</button>
                 <button class="btn btn-primary" id="nextStep1Btn">Next</button>
@@ -211,8 +365,9 @@
             <!-- STEP 2: DEVICE DETAILS & LOCATION -->
             <div class="add-step-view" id="addStep2">
               <h3 class="step-instruction">Device Details</h3>
-              <p class="step-description">Configure the device name and assign it to an active zone or create a new one.</p>
-              
+              <p class="step-description">Configure the device name and assign it to an active zone or create a new one.
+              </p>
+
               <div class="form-group">
                 <label class="form-label" for="inputDeviceName">Device Name</label>
                 <input type="text" id="inputDeviceName" class="form-input" placeholder="e.g. Purifier 05 - Ward 2">
@@ -267,12 +422,12 @@
                   </div>
                 </div>
               </div>
-              
+
               <div class="pairing-status-log">
                 <p class="status-main" id="pairingStatusMain">Searching for local beacons...</p>
                 <p class="status-sub" id="pairingStatusSub">Ensure device is powered on and in range.</p>
               </div>
-              
+
               <div class="step-actions hide-cancel-soft">
                 <button class="btn btn-secondary btn-full" id="cancelPairingBtn">Cancel pairing</button>
               </div>
@@ -287,10 +442,11 @@
                   </div>
                 </div>
               </div>
-              
+
               <h3 class="step-instruction align-center">Device Paired!</h3>
-              <p class="step-description align-center">The device has been successfully registered, calibrated, and added to the selected zone.</p>
-              
+              <p class="step-description align-center">The device has been successfully registered, calibrated, and
+                added to the selected zone.</p>
+
               <div class="success-summary-card">
                 <div class="summary-row">
                   <span class="summary-label">Device:</span>
@@ -330,14 +486,15 @@
         </div>
 
       </div> <!-- /phone-screen -->
-      
+
       <!-- iPhone Home Gesture Indicator Bar -->
       <div class="phone-home-indicator"></div>
-      
+
     </div> <!-- /phone-frame -->
   </div> <!-- /app-simulator-container -->
 
   <!-- Application Interaction logic -->
   <script src="app.js"></script>
 </body>
+
 </html>
