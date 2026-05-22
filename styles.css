@@ -2410,3 +2410,629 @@ body.light-mode .carousel-card[data-hotlink="pm25"].active {
   border-color: #3B82F6;
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
 }
+
+/* ========================================================= */
+/* CLINICAL IoT DEVICE CONSOLE & REGISTRY STYLES */
+/* ========================================================= */
+
+.console-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px 14px;
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: 14px;
+}
+
+.registry-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-pulse-dot.green {
+  background-color: #10B981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+  animation: pulse-green 2s infinite;
+}
+
+.status-pulse-dot.red {
+  background-color: #EF4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+  animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-green {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes pulse-red {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+.registry-status-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--text-primary);
+  opacity: 0.85;
+}
+
+.nodes-count-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--glass-border);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.nodes-count-badge .badge-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.iot-registry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 16px;
+}
+
+.device-node-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 16px;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.device-node-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.device-node-card.offline-node {
+  opacity: 0.6;
+}
+
+.node-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.node-title-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.node-icon-wrapper {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.node-icon-wrapper.purifier-glow {
+  background: rgba(217, 70, 239, 0.1);
+  border: 1px solid rgba(217, 70, 239, 0.25);
+}
+
+.node-icon-wrapper.purifier-glow i,
+.node-icon-wrapper.purifier-glow svg {
+  color: var(--accent-uv);
+  width: 18px;
+  height: 18px;
+}
+
+.node-icon-wrapper.sensor-glow {
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.node-icon-wrapper.sensor-glow i,
+.node-icon-wrapper.sensor-glow svg {
+  color: var(--accent-blue);
+  width: 18px;
+  height: 18px;
+}
+
+.node-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.node-type {
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: block;
+  margin-top: 1px;
+}
+
+.node-status-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+
+.node-status-tag.online {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10B981;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.node-status-tag.offline {
+  background: rgba(239, 68, 68, 0.1);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.metadata-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.meta-pill i, .meta-pill svg {
+  width: 10px;
+  height: 10px;
+}
+
+.node-diagnostics-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 12px;
+}
+
+.diagnostic-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.diagnostic-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.diag-label {
+  color: var(--text-secondary);
+}
+
+.diag-value {
+  color: var(--text-primary);
+}
+
+.diagnostic-bar-wrapper {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.diagnostic-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.diagnostic-bar-fill.green-bar {
+  background: linear-gradient(90deg, #059669, #10B981);
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.4);
+}
+
+.diagnostic-bar-fill.violet-bar {
+  background: linear-gradient(90deg, #C084FC, #D946EF);
+  box-shadow: 0 0 6px rgba(217, 70, 239, 0.4);
+}
+
+.diag-forecast {
+  font-size: 9px;
+  color: var(--text-secondary);
+  opacity: 0.8;
+  margin-top: 1px;
+}
+
+.diagnostic-grid-mini {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.mini-diag-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 8px 10px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mini-diag-label {
+  font-size: 9px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.mini-diag-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.status-grid-two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.status-indicator-pill {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 10px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-indicator-pill .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-indicator-pill .status-dot.green {
+  background: #10B981;
+  box-shadow: 0 0 6px #10B981;
+}
+
+.status-indicator-pill .status-dot.orange {
+  background: #F59E0B;
+  box-shadow: 0 0 6px #F59E0B;
+}
+
+.status-indicator-pill .indicator-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.status-indicator-pill .indicator-text span {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.telemetry-sync-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  opacity: 0.7;
+  padding-left: 2px;
+  margin-top: 4px;
+}
+
+.telemetry-sync-time i, .telemetry-sync-time svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* SMART AUTOMATION TOGGLES */
+.automation-toggles-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 16px;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.automation-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 10px;
+}
+
+.automation-header-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-uv);
+}
+
+.automation-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+
+.automation-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.automation-toggle-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  padding-right: 12px;
+}
+
+.toggle-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.toggle-desc {
+  font-size: 10px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+/* HARDWARE DIAGNOSTICS ACTIONS */
+.diagnostic-actions-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 16px;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.actions-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 10px;
+}
+
+.actions-buttons-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.console-action-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: center;
+}
+
+.console-action-btn i, .console-action-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-uv);
+  transition: transform 0.4s ease;
+}
+
+.console-action-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.console-action-btn:active {
+  transform: translateY(1px);
+}
+
+.console-action-btn.running {
+  background: rgba(217, 70, 239, 0.08);
+  border-color: var(--accent-uv);
+}
+
+.console-action-btn.running i, .console-action-btn.running svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========================================================= */
+/* LIGHT MODE THEME OVERRIDES FOR CONSOLE */
+/* ========================================================= */
+
+body.light-mode .console-header-bar {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+body.light-mode .registry-status-label {
+  color: #1E293B;
+}
+
+body.light-mode .nodes-count-badge {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.06);
+  color: #64748B;
+}
+
+body.light-mode .device-node-card,
+body.light-mode .automation-toggles-card,
+body.light-mode .diagnostic-actions-card {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+body.light-mode .device-node-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .node-name {
+  color: #1E293B;
+}
+
+body.light-mode .node-type {
+  color: #64748B;
+}
+
+body.light-mode .meta-pill {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.04);
+  color: #64748B;
+}
+
+body.light-mode .node-diagnostics-section {
+  border-top-color: rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .diag-value {
+  color: #1E293B;
+}
+
+body.light-mode .diagnostic-bar-wrapper {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+body.light-mode .mini-diag-item,
+body.light-mode .status-indicator-pill {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: rgba(0, 0, 0, 0.03);
+}
+
+body.light-mode .mini-diag-val {
+  color: #1E293B;
+}
+
+body.light-mode .status-indicator-pill .indicator-text span {
+  color: #1E293B;
+}
+
+body.light-mode .automation-card-header,
+body.light-mode .automation-toggle-row,
+body.light-mode .diagnostic-actions-card .actions-card-title {
+  border-bottom-color: rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .automation-card-title,
+body.light-mode .toggle-title,
+body.light-mode .actions-card-title {
+  color: #1E293B;
+}
+
+body.light-mode .toggle-desc {
+  color: #64748B;
+}
+
+body.light-mode .console-action-btn {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: rgba(0, 0, 0, 0.06);
+  color: #1E293B;
+}
+
+body.light-mode .console-action-btn:hover {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .console-action-btn.running {
+  background: rgba(176, 38, 192, 0.06);
+  border-color: var(--accent-uv);
+}

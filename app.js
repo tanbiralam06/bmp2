@@ -511,10 +511,13 @@ const initApp = () => {
     updateControlsUI(zone);
 
     // 5. Update Telemetry Tab States
-    updateTelemetryUI(zone);
+    updateDevicesUI(zone);
 
     // 6. Update Analytics Sensor Carousel values
     updateCarouselTelemetry(zone);
+
+    // 7. Run Autonomic smart triggers check
+    runAutonomicRules(zone, zoneName);
   }
 
   // Sync interactive inputs inside Controls Tab
@@ -587,72 +590,220 @@ const initApp = () => {
     if (typeof lucide !== 'undefined') lucide.createIcons();
   }
 
-  // Update telemetry and climate gauges in Sensors Tab
-  function updateTelemetryUI(zone) {
-    const hepaPercentVal = document.getElementById('hepaPercentVal');
-    const hepaCircle = document.getElementById('hepaProgressCircle');
-    const uvHoursVal = document.getElementById('uvHoursVal');
-    const uvProgressFill = document.getElementById('uvProgressFill');
-    const uvPercentVal = document.getElementById('uvPercentVal');
-    const tempVal = document.getElementById('tempVal');
-    const humidityVal = document.getElementById('humidityVal');
-    const vocVal = document.getElementById('vocVal');
-    const achVal = document.getElementById('achVal');
-    const cadrVal = document.getElementById('cadrVal');
+  // Update Clinical IoT device registry and diagnostics
+  function updateDevicesUI(zone) {
+    if (!zone) return;
 
-    // 1. HEPA SVG progress ring: perimeter = 2 * PI * r = 150.79
-    const perimeter = 150.79;
+    // Determine signal dBm, IP, MAC and UUID based on activeZoneName
+    let ip = "192.168.1.142";
+    let mac = "00:1A:2B:3C:4D:5E";
+    let wifiSignal = -48;
+    let bleSignal = -62;
+    let uuid = "F84A-92BC";
+
+    if (activeZoneName === "NICU Ward 2") {
+      ip = "192.168.1.142"; mac = "00:1A:2B:3C:4D:5E"; wifiSignal = -48; bleSignal = -62; uuid = "F84A-92BC";
+    } else if (activeZoneName === "Operating Theater A") {
+      ip = "192.168.1.110"; mac = "00:1A:2B:3C:9A:8B"; wifiSignal = -35; bleSignal = -45; uuid = "E23B-441A";
+    } else if (activeZoneName === "Embryology Lab") {
+      ip = "192.168.1.125"; mac = "00:1A:2B:3C:77:88"; wifiSignal = -52; bleSignal = -58; uuid = "A90C-12DF";
+    } else if (activeZoneName === "Main Lobby") {
+      ip = "192.168.1.201"; mac = "00:1A:2B:3C:11:22"; wifiSignal = -68; bleSignal = -72; uuid = "C55D-88EE";
+    } else {
+      // Deterministic generation for added zones
+      const hash = activeZoneName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+      ip = `192.168.1.${(hash % 200) + 10}`;
+      mac = `00:1A:2B:3C:${(hash % 90) + 10}:${(hash % 80) + 10}`;
+      wifiSignal = -40 - (hash % 25);
+      bleSignal = -55 - (hash % 20);
+      uuid = `${(hash % 8000 + 1000).toString(16).toUpperCase()}-${(hash % 9000 + 1000).toString(16).toUpperCase()}`;
+    }
+
+    // Set network metadata text nodes
+    const shieldIp = document.getElementById('shieldIp');
+    const shieldMac = document.getElementById('shieldMac');
+    const shieldSignal = document.getElementById('shieldSignal');
+    const bioUuid = document.getElementById('bioUuid');
+    const bioSignal = document.getElementById('bioSignal');
+
+    if (shieldIp) shieldIp.textContent = ip;
+    if (shieldMac) shieldMac.textContent = mac;
+    if (shieldSignal) shieldSignal.innerHTML = `<i data-lucide="wifi"></i> ${ip} &nbsp;&bull;&nbsp; <i data-lucide="signal"></i> ${wifiSignal} dBm`;
+    if (bioUuid) bioUuid.textContent = uuid;
+    if (bioSignal) bioSignal.innerHTML = `<i data-lucide="signal"></i> ${bleSignal} dBm`;
+
+    // 1. HEPA degradation linear bar & days
     const hepaLife = zone.hepaLife || 100;
-    hepaPercentVal.textContent = `${hepaLife}%`;
-    const offset = perimeter * (1 - hepaLife / 100);
-    hepaCircle.setAttribute('stroke-dashoffset', offset);
+    const shieldHepaVal = document.getElementById('shieldHepaVal');
+    const shieldHepaBar = document.getElementById('shieldHepaBar');
+    const shieldHepaForecast = document.getElementById('shieldHepaForecast');
 
-    const hepaCardStatus = hepaPercentVal.closest('.sensor-card').querySelector('.sensor-card-status');
-    if (hepaLife > 80) {
-      hepaCardStatus.className = "sensor-card-status green-text";
-      hepaCardStatus.textContent = "Excellent Condition";
-      hepaCircle.setAttribute('stroke', '#10B981');
-    } else if (hepaLife > 50) {
-      hepaCardStatus.className = "sensor-card-status text-yellow-500";
-      hepaCardStatus.textContent = "Good Condition";
-      hepaCircle.setAttribute('stroke', '#f59e0b');
-    } else {
-      hepaCardStatus.className = "sensor-card-status text-red-500";
-      hepaCardStatus.textContent = "Replace Filter Soon";
-      hepaCircle.setAttribute('stroke', '#EF4444');
+    if (shieldHepaVal) shieldHepaVal.textContent = `${hepaLife}%`;
+    if (shieldHepaBar) {
+      shieldHepaBar.style.width = `${hepaLife}%`;
+      // Dynamic colors based on degradation
+      if (hepaLife > 80) {
+        shieldHepaBar.className = "diagnostic-bar-fill green-bar";
+        if (shieldHepaForecast) shieldHepaForecast.textContent = `Est. ${hepaLife * 3} days remaining (Excellent)`;
+      } else if (hepaLife > 50) {
+        shieldHepaBar.className = "diagnostic-bar-fill orange-bar";
+        shieldHepaBar.style.background = "linear-gradient(90deg, #D97706, #F59E0B)";
+        if (shieldHepaForecast) shieldHepaForecast.textContent = `Est. ${hepaLife * 3} days remaining (Good)`;
+      } else {
+        shieldHepaBar.className = "diagnostic-bar-fill red-bar";
+        shieldHepaBar.style.background = "linear-gradient(90deg, #DC2626, #EF4444)";
+        if (shieldHepaForecast) shieldHepaForecast.textContent = `Est. ${hepaLife * 3} days remaining (Replace Filter Soon)`;
+      }
     }
 
-    // 2. UV Lamp hours and remaining tubes
-    uvHoursVal.textContent = `${(zone.uvLampHours || 0).toLocaleString()} h`;
-    const uvProgress = zone.uvLampUsage || 0;
-    uvProgressFill.style.width = `${uvProgress}%`;
-    uvPercentVal.textContent = `Tube Usage: ${uvProgress}%`;
+    // 2. UV-C Tube hours and remaining intensity percentage
+    const uvUsage = zone.uvLampUsage || 0;
+    const uvIntensity = 100 - uvUsage;
+    const shieldUvVal = document.getElementById('shieldUvVal');
+    const shieldUvBar = document.getElementById('shieldUvBar');
+    const shieldUvForecast = document.getElementById('shieldUvForecast');
 
-    // 3. Room Climate Temp & Humidity
-    tempVal.textContent = `${zone.temp}°C`;
-    humidityVal.textContent = `${zone.humidity}%`;
-
-    // 4. Carbon VOC ppm values
-    vocVal.textContent = `${zone.voc} ppm`;
-    const vocStatus = vocVal.closest('.sensor-card').querySelector('.sensor-card-status');
-    const vocDot = vocVal.closest('.sensor-card').querySelector('.status-dot');
-    const vocNum = parseFloat(zone.voc);
-    if (vocNum <= 0.05) {
-      vocStatus.textContent = "Pure Air Quality";
-      vocDot.className = "status-dot green";
-    } else if (vocNum <= 0.2) {
-      vocStatus.textContent = "Moderate Quality";
-      vocDot.className = "status-dot orange";
-    } else {
-      vocStatus.textContent = "High VOC Alert";
-      vocDot.className = "status-dot red";
+    if (shieldUvVal) shieldUvVal.textContent = `${uvIntensity}%`;
+    if (shieldUvBar) {
+      shieldUvBar.style.width = `${uvIntensity}%`;
+      if (uvIntensity > 80) {
+        shieldUvBar.className = "diagnostic-bar-fill violet-bar";
+        if (shieldUvForecast) shieldUvForecast.textContent = `Est. ${(zone.uvLampHours || 9240).toLocaleString()} hours remaining (Optimal)`;
+      } else if (uvIntensity > 50) {
+        shieldUvBar.className = "diagnostic-bar-fill violet-bar";
+        if (shieldUvForecast) shieldUvForecast.textContent = `Est. ${(zone.uvLampHours || 6000).toLocaleString()} hours remaining (Moderate)`;
+      } else {
+        shieldUvBar.className = "diagnostic-bar-fill red-bar";
+        shieldUvBar.style.background = "linear-gradient(90deg, #DC2626, #EF4444)";
+        if (shieldUvForecast) shieldUvForecast.textContent = `Est. ${(zone.uvLampHours || 1200).toLocaleString()} hours remaining (Low Intensity)`;
+      }
     }
 
-    // 5. Air Exchange ACH rate
-    achVal.textContent = `${zone.ach} ACH`;
+    // 3. Static pressure & fan exchange RPM calculations
+    const shieldPressure = document.getElementById('shieldPressure');
+    const shieldFanRpm = document.getElementById('shieldFanRpm');
 
-    // 6. CADR cleaner volumes
-    cadrVal.textContent = `${zone.cadr} CFM`;
+    if (shieldPressure) {
+      const ach = parseFloat(zone.ach) || 12.5;
+      const pressureVal = (ach * 0.01).toFixed(2);
+      shieldPressure.textContent = `${pressureVal} inH₂O`;
+    }
+
+    if (shieldFanRpm) {
+      let rpm = 1250;
+      if (zone.fanSpeed === "low") rpm = 850;
+      else if (zone.fanSpeed === "med") rpm = 1420;
+      else if (zone.fanSpeed === "high") rpm = 2100;
+      else if (zone.fanSpeed === "turbo") rpm = 2800;
+      else if (zone.fanSpeed === "auto") rpm = 1250;
+      shieldFanRpm.textContent = `${rpm.toLocaleString()} RPM`;
+    }
+
+    // Node 2 (BioMonitor Air) Indicators
+    const bioLaserStatus = document.getElementById('bioLaserStatus');
+    const bioLaserDot = document.getElementById('bioLaserDot');
+    const bioVocStatus = document.getElementById('bioVocStatus');
+    const bioVocDot = document.getElementById('bioVocDot');
+    const bioSyncTime = document.getElementById('bioSyncTime');
+
+    if (bioLaserStatus && bioLaserDot) {
+      if (zone.isCalibrating) {
+        bioLaserStatus.textContent = "CALIBRATING...";
+        bioLaserDot.className = "status-dot orange animate-pulse-dot";
+      } else {
+        bioLaserStatus.textContent = "ACTIVE";
+        bioLaserDot.className = "status-dot green";
+      }
+    }
+
+    if (bioVocStatus && bioVocDot) {
+      const vocNum = parseFloat(zone.voc) || 0.02;
+      if (vocNum <= 0.05) {
+        bioVocStatus.textContent = "OPTIMAL";
+        bioVocDot.className = "status-dot green";
+      } else if (vocNum <= 0.2) {
+        bioVocStatus.textContent = "MODERATE";
+        bioVocDot.className = "status-dot orange";
+      } else {
+        bioVocStatus.textContent = "ATTENTION";
+        bioVocDot.className = "status-dot red";
+      }
+    }
+
+    if (bioSyncTime) {
+      bioSyncTime.textContent = "Just Now";
+    }
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  // Autonomic smart triggers cleanroom control loops
+  function runAutonomicRules(zone, zoneName) {
+    if (!zone) return;
+
+    // 1. Bacteria Spike Auto-Purge rule
+    const toggleBactPurge = document.getElementById('toggleBactPurge');
+    if (toggleBactPurge && toggleBactPurge.checked && zone.bacteria && zone.bacteria.avg > 15) {
+      if (!zone.isPurging) {
+        // Trigger automatic rapid exchange purge!
+        zone.isPurging = true;
+        zone.purgeTimeRemaining = 900; // 15 mins in seconds
+        zone.originalFanSpeed = zone.fanSpeed;
+        zone.originalUvLevel = zone.uvLevel;
+        zone.originalPower = zone.power;
+
+        zone.fanSpeed = "turbo";
+        zone.uvLevel = 100;
+        zone.power = true;
+
+        if (activeZoneName === zoneName) {
+          updateControlsUI(zone);
+        }
+        triggerHaptic(25);
+
+        showNotificationOverlay(`Autonomic Trigger: Bacteria load at ${zone.bacteria.avg} CFU in ${zoneName} triggered Auto-Purge!`);
+
+        zone.purgeInterval = setInterval(() => {
+          zone.purgeTimeRemaining--;
+          if (zone.purgeTimeRemaining <= 0) {
+            clearInterval(zone.purgeInterval);
+            zone.purgeInterval = null;
+            zone.isPurging = false;
+
+            zone.fanSpeed = zone.originalFanSpeed;
+            zone.uvLevel = zone.originalUvLevel;
+            zone.power = zone.originalPower;
+
+            if (activeZoneName === zoneName) {
+              updateControlsUI(zone);
+            }
+            triggerHaptic(30);
+          } else {
+            if (activeZoneName === zoneName) {
+              const countdownClock = document.getElementById('countdownClock');
+              if (countdownClock) {
+                const minutes = Math.floor(zone.purgeTimeRemaining / 60);
+                const seconds = zone.purgeTimeRemaining % 60;
+                countdownClock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+              }
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    // 2. Particulate Fan Boost rule
+    const togglePmBoost = document.getElementById('togglePmBoost');
+    if (togglePmBoost && togglePmBoost.checked && zone.pm25 && zone.pm25.avg > 10 && !zone.isPurging) {
+      if (zone.fanSpeed !== "turbo") {
+        zone.fanSpeed = "turbo";
+        if (activeZoneName === zoneName) {
+          updateControlsUI(zone);
+        }
+        triggerHaptic(15);
+        showNotificationOverlay(`Autonomic Trigger: PM2.5 at ${zone.pm25.avg}µg in ${zoneName} triggered Turbo Fan Boost!`);
+      }
+    }
   }
 
   function bindZoneItemEvents(item) {
@@ -991,6 +1142,120 @@ const initApp = () => {
         triggerHaptic(15);
       }
     });
+
+    // =========================================================
+    // CLINICAL IoT CONSOLE ACTION LISTENERS & AUTOMATION TOGGLES
+    // =========================================================
+
+    // Recalibrate Lasers Click Handler
+    const recalibrateBtn = document.getElementById('recalibrateBtn');
+    if (recalibrateBtn) {
+      recalibrateBtn.addEventListener('click', () => {
+        const zone = zonesData[activeZoneName];
+        if (!zone || zone.isCalibrating) return;
+
+        recalibrateBtn.classList.add('running');
+        recalibrateBtn.disabled = true;
+        recalibrateBtn.querySelector('span').textContent = "Recalibrating...";
+        zone.isCalibrating = true;
+        updateDevicesUI(zone);
+
+        let ticks = 0;
+        const calibrateInterval = setInterval(() => {
+          ticks++;
+          triggerHaptic(10);
+          if (ticks >= 3) {
+            clearInterval(calibrateInterval);
+            
+            // Cleanroom calibration zero-state
+            if (zone.pm25) {
+              zone.pm25.avg = 1; // resets particulate to clean zero-state
+              zone.pm25.chartData = zone.pm25.chartData.map(() => 1);
+            }
+            if (zone.bacteria) {
+              zone.bacteria.avg = 0; // resets bacteria load to zero
+              zone.bacteria.chartData = zone.bacteria.chartData.map(() => 0);
+            }
+            
+            zone.isCalibrating = false;
+            recalibrateBtn.classList.remove('running');
+            recalibrateBtn.disabled = false;
+            recalibrateBtn.querySelector('span').textContent = "Recalibrate Lasers";
+
+            // Sync all visual layers
+            updateChart(activeZoneName, activeMetric);
+            updateCarouselTelemetry(zone);
+            updateDevicesUI(zone);
+
+            showNotificationOverlay("Laser sensors successfully calibrated to cleanroom zero-state.");
+            triggerHaptic(35);
+          }
+        }, 1000);
+      });
+    }
+
+    // Check OTA Updates Click Handler
+    const checkOtaBtn = document.getElementById('checkOtaBtn');
+    if (checkOtaBtn) {
+      checkOtaBtn.addEventListener('click', () => {
+        if (checkOtaBtn.classList.contains('running')) return;
+
+        checkOtaBtn.classList.add('running');
+        checkOtaBtn.disabled = true;
+        checkOtaBtn.querySelector('span').textContent = "Checking...";
+        triggerHaptic(10);
+
+        setTimeout(() => {
+          checkOtaBtn.classList.remove('running');
+          checkOtaBtn.disabled = false;
+          checkOtaBtn.querySelector('span').textContent = "Check OTA Updates";
+
+          showNotificationOverlay("Firmware is up to date: qAMI OS v3.5.12 (Build 408)");
+          triggerHaptic(15);
+        }, 2000);
+      });
+    }
+
+    // Smart Automation Toggle Event Listeners
+    const toggleBactPurge = document.getElementById('toggleBactPurge');
+    if (toggleBactPurge) {
+      toggleBactPurge.addEventListener('change', () => {
+        const zone = zonesData[activeZoneName];
+        triggerHaptic(10);
+        if (toggleBactPurge.checked) {
+          showNotificationOverlay("Bacteria Spike Auto-Purge rule ENGAGED.");
+          runAutonomicRules(zone, activeZoneName);
+        } else {
+          showNotificationOverlay("Bacteria Spike Auto-Purge rule DISENGAGED.");
+        }
+      });
+    }
+
+    const togglePmBoost = document.getElementById('togglePmBoost');
+    if (togglePmBoost) {
+      togglePmBoost.addEventListener('change', () => {
+        const zone = zonesData[activeZoneName];
+        triggerHaptic(10);
+        if (togglePmBoost.checked) {
+          showNotificationOverlay("Particulate Fan Boost rule ENGAGED.");
+          runAutonomicRules(zone, activeZoneName);
+        } else {
+          showNotificationOverlay("Particulate Fan Boost rule DISENGAGED.");
+        }
+      });
+    }
+
+    const toggleFilterReorder = document.getElementById('toggleFilterReorder');
+    if (toggleFilterReorder) {
+      toggleFilterReorder.addEventListener('change', () => {
+        triggerHaptic(10);
+        if (toggleFilterReorder.checked) {
+          showNotificationOverlay("Auto Filter Reorder rule ENGAGED.");
+        } else {
+          showNotificationOverlay("Auto Filter Reorder rule DISENGAGED.");
+        }
+      });
+    }
   }
 
   // =========================================================

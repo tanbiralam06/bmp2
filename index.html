@@ -403,76 +403,183 @@
               </div>
             </div>
 
-            <!-- TAB 3: TELEMETRY SENSOR GRID -->
+            <!-- TAB 3: TELEMETRY SENSOR GRID - CLINICAL IoT DEVICE CONSOLE -->
             <div class="tab-pane" id="tabSensors">
-              <div class="sensors-grid">
-
-                <!-- HEPA Filter Life Widget -->
-                <div class="sensor-card">
-                  <span class="sensor-card-label">HEPA Filter Life</span>
-                  <div class="sensor-gauge-container">
-                    <svg class="progress-ring" width="60" height="60">
-                      <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="4"
-                        fill="transparent" r="24" cx="30" cy="30" />
-                      <circle class="progress-ring-circle" id="hepaProgressCircle" stroke="#10B981" stroke-width="4"
-                        fill="transparent" r="24" cx="30" cy="30" stroke-dasharray="150.79" stroke-dashoffset="9.04" />
-                    </svg>
-                    <span class="gauge-percentage" id="hepaPercentVal">94%</span>
-                  </div>
-                  <span class="sensor-card-status green-text">Excellent Condition</span>
+              
+              <!-- Console Header -->
+              <div class="console-header-bar">
+                <div class="registry-status">
+                  <span class="status-pulse-dot green"></span>
+                  <span class="registry-status-label">REGISTRY ONLINE</span>
                 </div>
-
-                <!-- UV Lamp Health Widget -->
-                <div class="sensor-card">
-                  <span class="sensor-card-label">UV-C Lamp Health</span>
-                  <div class="sensor-card-metric-large violet-glow" id="uvHoursVal">9,240 h</div>
-                  <div class="progress-bar-container">
-                    <div class="progress-bar-fill" id="uvProgressFill" style="width: 92%; background: #D946EF;"></div>
-                  </div>
-                  <span class="sensor-card-status" id="uvPercentVal">Tube Usage: 8%</span>
+                <div class="nodes-count-badge">
+                  <i data-lucide="cpu" class="badge-icon"></i>
+                  <span>2 Active Nodes</span>
                 </div>
+              </div>
 
-                <!-- Temp & Humidity Matrix -->
-                <div class="sensor-card">
-                  <span class="sensor-card-label">Room Climate</span>
-                  <div class="climate-readings">
-                    <div class="climate-reading-item">
-                      <i data-lucide="thermometer" class="climate-icon"></i>
-                      <span class="climate-val" id="tempVal">22.4°C</span>
+              <div class="iot-registry-list">
+                
+                <!-- NODE 1: AeroShield UV-C -->
+                <div class="device-node-card active-node" id="nodeAeroShield">
+                  <div class="node-header">
+                    <div class="node-title-group">
+                      <div class="node-icon-wrapper purifier-glow">
+                        <i data-lucide="shield" class="node-icon"></i>
+                      </div>
+                      <div>
+                        <h4 class="node-name">AeroShield UV-C</h4>
+                        <span class="node-type">Active Air Purifier & Sterilizer</span>
+                      </div>
                     </div>
-                    <div class="climate-reading-item">
-                      <i data-lucide="droplets" class="climate-icon"></i>
-                      <span class="climate-val" id="humidityVal">42.5%</span>
+                    <span class="node-status-tag online" id="shieldStatusTag">ONLINE</span>
+                  </div>
+
+                  <!-- Metadata Badges -->
+                  <div class="metadata-badges-row">
+                    <span class="meta-pill"><i data-lucide="wifi"></i> <span id="shieldIp">192.168.1.142</span></span>
+                    <span class="meta-pill">MAC: <span id="shieldMac">00:1A:2B:3C:4D:5E</span></span>
+                    <span class="meta-pill" id="shieldSignal"><i data-lucide="signal"></i> -48 dBm</span>
+                  </div>
+
+                  <!-- Diagnostic Progress Meters -->
+                  <div class="node-diagnostics-section">
+                    <!-- HEPA degradation -->
+                    <div class="diagnostic-row">
+                      <div class="diagnostic-meta">
+                        <span class="diag-label">HEPA Filter Capacity</span>
+                        <span class="diag-value" id="shieldHepaVal">94%</span>
+                      </div>
+                      <div class="diagnostic-bar-wrapper">
+                        <div class="diagnostic-bar-fill green-bar" id="shieldHepaBar" style="width: 94%;"></div>
+                      </div>
+                      <span class="diag-forecast" id="shieldHepaForecast">Est. 282 days remaining</span>
+                    </div>
+
+                    <!-- UV-C Tube health -->
+                    <div class="diagnostic-row">
+                      <div class="diagnostic-meta">
+                        <span class="diag-label">UV-C Tube Intensity</span>
+                        <span class="diag-value" id="shieldUvVal">92%</span>
+                      </div>
+                      <div class="diagnostic-bar-wrapper">
+                        <div class="diagnostic-bar-fill violet-bar" id="shieldUvBar" style="width: 92%;"></div>
+                      </div>
+                      <span class="diag-forecast" id="shieldUvForecast">Est. 9,240 hours remaining</span>
+                    </div>
+
+                    <!-- Live Fan Speed & Static pressure -->
+                    <div class="diagnostic-grid-mini">
+                      <div class="mini-diag-item">
+                        <span class="mini-diag-label">Static Pressure</span>
+                        <span class="mini-diag-val" id="shieldPressure">0.12 inH₂O</span>
+                      </div>
+                      <div class="mini-diag-item">
+                        <span class="mini-diag-label">Exchange Speed</span>
+                        <span class="mini-diag-val" id="shieldFanRpm">1,420 RPM</span>
+                      </div>
                     </div>
                   </div>
-                  <span class="sensor-card-status">Climate is stable</span>
                 </div>
 
-                <!-- VOC Gas Particle Sensor -->
-                <div class="sensor-card">
-                  <span class="sensor-card-label">Carbon VOCs</span>
-                  <div class="sensor-card-metric-large green-glow" id="vocVal">0.02 ppm</div>
-                  <div class="status-indicator-dot-row">
-                    <span class="status-dot green"></span>
-                    <span class="sensor-card-status">Pure Air Quality</span>
+                <!-- NODE 2: BioMonitor Air -->
+                <div class="device-node-card active-node" id="nodeBioMonitor">
+                  <div class="node-header">
+                    <div class="node-title-group">
+                      <div class="node-icon-wrapper sensor-glow">
+                        <i data-lucide="wind" class="node-icon"></i>
+                      </div>
+                      <div>
+                        <h4 class="node-name">BioMonitor Air</h4>
+                        <span class="node-type">High-Precision Particle Counter</span>
+                      </div>
+                    </div>
+                    <span class="node-status-tag online" id="bioStatusTag">ONLINE</span>
+                  </div>
+
+                  <!-- Metadata Badges -->
+                  <div class="metadata-badges-row">
+                    <span class="meta-pill"><i data-lucide="bluetooth"></i> BLE Active</span>
+                    <span class="meta-pill">UUID: <span id="bioUuid">F84A-92BC</span></span>
+                    <span class="meta-pill" id="bioSignal"><i data-lucide="signal"></i> -62 dBm</span>
+                  </div>
+
+                  <!-- Diagnostic Indicators -->
+                  <div class="node-diagnostics-section">
+                    <div class="status-grid-two-column">
+                      <div class="status-indicator-pill">
+                        <span class="status-dot green" id="bioLaserDot"></span>
+                        <span class="indicator-text">Laser: <span id="bioLaserStatus">ACTIVE</span></span>
+                      </div>
+                      <div class="status-indicator-pill">
+                        <span class="status-dot green" id="bioVocDot"></span>
+                        <span class="indicator-text">VOC Chamber: <span id="bioVocStatus">OPTIMAL</span></span>
+                      </div>
+                    </div>
+                    <div class="telemetry-sync-time">
+                      <i data-lucide="clock"></i>
+                      <span>Last Telemetry Sync: <span id="bioSyncTime">Just Now</span></span>
+                    </div>
                   </div>
                 </div>
 
-                <!-- Air Exchange Rate ACH -->
-                <div class="sensor-card">
-                  <span class="sensor-card-label">Exchange Rate</span>
-                  <div class="sensor-card-metric-large blue-glow" id="achVal">12.5 ACH</div>
-                  <div class="status-indicator-dot-row">
-                    <span class="status-dot blue animate-pulse-dot"></span>
-                    <span class="sensor-card-status">Optimal exchange</span>
+                <!-- CLINICAL AUTOMATION & SMART TRIGGERS -->
+                <div class="automation-toggles-card">
+                  <div class="automation-card-header">
+                    <i data-lucide="zap" class="automation-header-icon"></i>
+                    <h4 class="automation-card-title">Autonomic Smart Triggers</h4>
+                  </div>
+                  
+                  <!-- Switch 1 -->
+                  <div class="automation-toggle-row">
+                    <div class="toggle-info">
+                      <span class="toggle-title">Bacteria Spike Auto-Purge</span>
+                      <span class="toggle-desc">Trigger 15-min Max Purge if load > 15 CFU</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="toggleBactPurge" checked>
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+
+                  <!-- Switch 2 -->
+                  <div class="automation-toggle-row">
+                    <div class="toggle-info">
+                      <span class="toggle-title">Particulate Fan Boost</span>
+                      <span class="toggle-desc">Engage Turbo Speed if PM2.5 > 10 µg</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="togglePmBoost">
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+
+                  <!-- Switch 3 -->
+                  <div class="automation-toggle-row">
+                    <div class="toggle-info">
+                      <span class="toggle-title">Auto Filter Reorder</span>
+                      <span class="toggle-desc">Submit ticket to supplier when HEPA < 10%</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="toggleFilterReorder" checked>
+                      <span class="slider round"></span>
+                    </label>
                   </div>
                 </div>
 
-                <!-- CADR Purifying Volume -->
-                <div class="sensor-card">
-                  <span class="sensor-card-label">CADR Volume</span>
-                  <div class="sensor-card-metric-large orange-glow" id="cadrVal">320 CFM</div>
-                  <span class="sensor-card-status">Clean Air Volume</span>
+                <!-- CLINICAL ACTIONS PANEL -->
+                <div class="diagnostic-actions-card">
+                  <h4 class="actions-card-title">Hardware Diagnostics</h4>
+                  <div class="actions-buttons-row">
+                    <button class="console-action-btn" id="recalibrateBtn">
+                      <i data-lucide="refresh-cw"></i>
+                      <span>Recalibrate Lasers</span>
+                    </button>
+                    <button class="console-action-btn" id="checkOtaBtn">
+                      <i data-lucide="arrow-up-circle"></i>
+                      <span>Check OTA Updates</span>
+                    </button>
+                  </div>
                 </div>
 
               </div>
