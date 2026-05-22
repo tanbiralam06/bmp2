@@ -3036,3 +3036,740 @@ body.light-mode .console-action-btn.running {
   background: rgba(176, 38, 192, 0.06);
   border-color: var(--accent-uv);
 }
+
+/* ========================================================= */
+/* CLINICAL ADMINISTRATIVE & SECURITY CONSOLE STYLES */
+/* ========================================================= */
+
+.account-view-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.account-view-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* Profile Clinical Identity Card */
+.profile-hero-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profile-hero-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.profile-identity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.profile-avatar-frame {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-left: 8px;
+}
+
+.profile-avatar-letter {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  z-index: 2;
+}
+
+.profile-avatar-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(217, 70, 239, 0.2) 0%, rgba(217, 70, 239, 0) 70%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.duty-ring-svg {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 80px;
+  height: 80px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.05);
+  stroke-width: 2;
+}
+
+.ring-fill {
+  fill: none;
+  stroke: var(--accent-uv);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
+  animation: ringPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes ringPulse {
+  0% { opacity: 0.8; stroke-width: 2; }
+  100% { opacity: 1; stroke-width: 2.5; }
+}
+
+.duty-badge-pill {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 20px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #10B981;
+  letter-spacing: 0.5px;
+}
+
+.pulse-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pulse-status-dot.green {
+  background-color: #10B981;
+  box-shadow: 0 0 8px #10B981;
+  animation: dotPulse 1.8s infinite;
+}
+
+@keyframes dotPulse {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 12px #10B981; }
+  100% { transform: scale(0.9); opacity: 0.6; }
+}
+
+.profile-name {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.profile-role {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.profile-meta-details {
+  display: flex;
+  justify-content: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.profile-meta-details span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.profile-meta-details i,
+.profile-meta-details svg {
+  width: 14px;
+  height: 14px;
+}
+
+.profile-badge.security-clearance {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, rgba(217, 70, 239, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
+  border: 1px solid rgba(217, 70, 239, 0.3);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  box-shadow: 0 0 15px rgba(217, 70, 239, 0.15);
+  width: 100%;
+  justify-content: center;
+}
+
+.security-clearance i,
+.security-clearance svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-uv);
+}
+
+/* Administrative Rights */
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+.privileges-grid-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.privilege-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: background 0.2s ease;
+}
+
+.privilege-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.privilege-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.privilege-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.privilege-icon.active {
+  color: #10B981;
+}
+
+.privilege-icon.restricted {
+  color: #EF4444;
+}
+
+.privilege-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.privilege-status {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+
+.privilege-status.enabled {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #10B981;
+}
+
+.privilege-status.restricted {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #EF4444;
+}
+
+/* Authorized Jurisdiction (Cleanroom Scope) */
+.jurisdiction-card-container {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.scope-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.scope-card-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(217, 70, 239, 0.2);
+}
+
+.scope-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.scope-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.scope-subtitle {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.scope-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scope-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.scope-indicator.online {
+  background-color: #10B981;
+  box-shadow: 0 0 6px #10B981;
+}
+
+.scope-metric {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Emergency Safety Rules & Overrides */
+.emergency-row {
+  background: rgba(239, 68, 68, 0.08) !important;
+  border: 1px dashed rgba(239, 68, 68, 0.3) !important;
+  border-radius: 16px;
+  padding: 12px 14px !important;
+  margin-bottom: 12px;
+}
+
+.warning-text {
+  color: #EF4444 !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.warning-text i,
+.warning-text svg {
+  width: 16px;
+  height: 16px;
+}
+
+.emergency-switch input:checked + .slider {
+  background-color: #EF4444 !important;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+}
+
+.alarm-volume-control {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.volume-icon-glow {
+  color: var(--accent-uv);
+  filter: drop-shadow(0 0 4px var(--accent-uv));
+}
+
+.clinical-volume-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--accent-uv) 0%, rgba(255, 255, 255, 0.1) 100%) !important;
+}
+
+.volume-value-indicator {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-uv);
+}
+
+/* Biomedical Engineering Tools */
+.biomedical-tools-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.biomed-subtitle {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.biomed-buttons-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.biomed-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.biomed-action-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.biomed-action-btn i,
+.biomed-action-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.biomed-action-btn.reset-danger {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #EF4444;
+}
+
+.biomed-action-btn.reset-danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
+}
+
+.biomed-action-btn.running {
+  background: rgba(217, 70, 239, 0.1) !important;
+  border-color: var(--accent-uv) !important;
+  color: var(--accent-uv) !important;
+}
+
+/* Security Access Timeline Logs */
+.security-timeline-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 18px 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.timeline-container {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-left: 16px;
+  text-align: left;
+}
+
+.timeline-container::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 3px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 16px;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-marker {
+  position: absolute;
+  left: -17px;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3a3a3c;
+  border: 2px solid var(--bg-space);
+  z-index: 2;
+}
+
+.timeline-marker.active {
+  background: var(--accent-uv);
+  box-shadow: 0 0 6px var(--accent-uv);
+}
+
+.timeline-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timeline-time {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.timeline-badge-mini {
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+}
+
+.timeline-badge-mini.success {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10B981;
+}
+
+.timeline-badge-mini.info {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3B82F6;
+}
+
+.timeline-badge-mini.config {
+  background: rgba(217, 70, 239, 0.1);
+  color: var(--accent-uv);
+}
+
+.timeline-desc {
+  font-size: 12px;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.timeline-desc strong {
+  font-weight: 600;
+  color: var(--accent-blue);
+}
+
+/* Footer Signature */
+.clinical-signature-footer {
+  font-family: monospace;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.2);
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ========================================================= */
+/* PREMIUM CLINICAL LIGHT THEME OVERRIDES */
+/* ========================================================= */
+
+body.light-mode .profile-hero-card,
+body.light-mode .privileges-grid-card,
+body.light-mode .jurisdiction-card-container,
+body.light-mode .biomedical-tools-card,
+body.light-mode .security-timeline-card {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+body.light-mode .privilege-item,
+body.light-mode .scope-card-row {
+  background: #F8FAFC;
+  border-color: rgba(0, 0, 0, 0.04);
+}
+
+body.light-mode .scope-title,
+body.light-mode .privilege-name,
+body.light-mode .timeline-desc {
+  color: #1E293B;
+}
+
+body.light-mode .biomed-action-btn {
+  background: #F8FAFC;
+  border-color: rgba(0, 0, 0, 0.05);
+  color: #1E293B;
+}
+
+body.light-mode .biomed-action-btn:hover {
+  background: #F1F5F9;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .biomed-action-btn.reset-danger {
+  background: rgba(239, 68, 68, 0.05);
+  border-color: rgba(239, 68, 68, 0.15);
+  color: #EF4444;
+}
+
+body.light-mode .biomed-action-btn.reset-danger:hover {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+body.light-mode .clinical-signature-footer {
+  color: rgba(0, 0, 0, 0.35);
+}
+
+body.light-mode .timeline-container::before {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .timeline-marker {
+  border-color: #FFFFFF;
+  background: #CBD5E1;
+}
+
+body.light-mode .ring-bg {
+  stroke: rgba(0, 0, 0, 0.04);
+}
+
+/* Custom stream overlays for logs */
+.logs-stream-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 20px 40px;
+  animation: fadeIn 0.3s ease forwards;
+}
+
+.logs-stream-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 12px;
+}
+
+.logs-stream-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-uv);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logs-stream-close {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.logs-stream-close:hover {
+  color: var(--text-primary);
+}
+
+.logs-stream-content {
+  flex: 1;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #10B981;
+}
+
+.logs-stream-content::-webkit-scrollbar {
+  display: none;
+}
+
+.log-stream-row {
+  display: flex;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.log-stream-time {
+  color: #8E8E93;
+  flex-shrink: 0;
+}
+
+.log-stream-text {
+  word-break: break-all;
+}
+
+body.light-mode .logs-stream-overlay {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+body.light-mode .logs-stream-header {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .logs-stream-content {
+  color: #047857;
+}

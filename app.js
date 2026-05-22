@@ -531,6 +531,9 @@ const initApp = () => {
     const countdownBox = document.getElementById('purgeCountdownBox');
     const countdownClock = document.getElementById('countdownClock');
 
+    const toggleEmergencyOverride = document.getElementById('toggleEmergencyOverride');
+    const isOverrideActive = toggleEmergencyOverride && toggleEmergencyOverride.checked;
+
     // Power
     if (zone.power) {
       powerBtn.classList.add('active');
@@ -560,21 +563,30 @@ const initApp = () => {
     uvValIndicator.textContent = uvGlowText;
 
     // Purge timer overlay and locking
-    if (zone.isPurging) {
-      purgeBtn.classList.add('active');
-      purgeBtn.querySelector('span').textContent = "Cancel";
-      const purgeIcon = purgeBtn.querySelector('i, svg');
-      if (purgeIcon) purgeIcon.setAttribute('data-lucide', 'x');
-      countdownBox.classList.remove('hidden');
+    if (zone.isPurging || isOverrideActive) {
+      if (zone.isPurging) {
+        purgeBtn.classList.add('active');
+        purgeBtn.querySelector('span').textContent = "Cancel";
+        const purgeIcon = purgeBtn.querySelector('i, svg');
+        if (purgeIcon) purgeIcon.setAttribute('data-lucide', 'x');
+        countdownBox.classList.remove('hidden');
 
-      const minutes = Math.floor(zone.purgeTimeRemaining / 60);
-      const seconds = zone.purgeTimeRemaining % 60;
-      countdownClock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        const minutes = Math.floor(zone.purgeTimeRemaining / 60);
+        const seconds = zone.purgeTimeRemaining % 60;
+        countdownClock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      } else {
+        purgeBtn.classList.remove('active');
+        purgeBtn.querySelector('span').textContent = "OVERRIDDEN";
+        const purgeIcon = purgeBtn.querySelector('i, svg');
+        if (purgeIcon) purgeIcon.setAttribute('data-lucide', 'alert-triangle');
+        countdownBox.classList.add('hidden');
+      }
 
       // Lock inputs
       powerBtn.disabled = true;
       uvSlider.disabled = true;
       fanButtons.forEach(btn => btn.disabled = true);
+      purgeBtn.disabled = true;
     } else {
       purgeBtn.classList.remove('active');
       purgeBtn.querySelector('span').textContent = "Purge";
@@ -586,6 +598,7 @@ const initApp = () => {
       powerBtn.disabled = false;
       uvSlider.disabled = false;
       fanButtons.forEach(btn => btn.disabled = false);
+      purgeBtn.disabled = false;
     }
     if (typeof lucide !== 'undefined') lucide.createIcons();
   }
@@ -1254,6 +1267,325 @@ const initApp = () => {
         } else {
           showNotificationOverlay("Auto Filter Reorder rule DISENGAGED.");
         }
+      });
+    }
+
+    // Emergency Duty Override Switch
+    const toggleEmergencyOverride = document.getElementById('toggleEmergencyOverride');
+    if (toggleEmergencyOverride) {
+      toggleEmergencyOverride.addEventListener('change', () => {
+        triggerHaptic(20);
+        const isOverride = toggleEmergencyOverride.checked;
+        if (isOverride) {
+          // Force ALL zones to Turbo, UV 100%, Power True
+          for (let zKey in zonesData) {
+            const z = zonesData[zKey];
+            if (!z.isPurging && !z.isOverridden) {
+              z.originalFanSpeed = z.fanSpeed;
+              z.originalUvLevel = z.uvLevel;
+              z.originalPower = z.power;
+            }
+            z.isOverridden = true;
+            z.fanSpeed = "turbo";
+            z.uvLevel = 100;
+            z.power = true;
+          }
+          showNotificationOverlay("CRITICAL OVERRIDE ACTIVE: All cleanroom zones forced to Turbo sanitization.");
+        } else {
+          // Restore original configurations
+          for (let zKey in zonesData) {
+            const z = zonesData[zKey];
+            z.isOverridden = false;
+            if (z.originalFanSpeed !== undefined) z.fanSpeed = z.originalFanSpeed;
+            if (z.originalUvLevel !== undefined) z.uvLevel = z.originalUvLevel;
+            if (z.originalPower !== undefined) z.power = z.originalPower;
+          }
+          showNotificationOverlay("Crisis override disengaged. Baseline protocols restored.");
+        }
+        // Update UI for current active zone
+        updateZoneUI(activeZoneName);
+      });
+    }
+
+    // Alarm Warning Chimes Volume Slider
+    const alarmVolumeSlider = document.getElementById('alarmVolumeSlider');
+    const volumeIndicator = document.getElementById('volumeIndicator');
+    if (alarmVolumeSlider && volumeIndicator) {
+      alarmVolumeSlider.addEventListener('input', (e) => {
+        const val = e.target.value;
+        volumeIndicator.textContent = `${val}%`;
+      });
+      alarmVolumeSlider.addEventListener('change', () => {
+        triggerHaptic(12);
+        showNotificationOverlay(`Containment alert chime volume adjusted to ${alarmVolumeSlider.value}%.`);
+      });
+    }
+
+    // Clear DB Cache simulation
+    const clearCacheBtn = document.getElementById('clearCacheBtn');
+    if (clearCacheBtn) {
+      clearCacheBtn.addEventListener('click', () => {
+        if (clearCacheBtn.classList.contains('running')) return;
+
+        clearCacheBtn.classList.add('running');
+        clearCacheBtn.disabled = true;
+        const origContent = clearCacheBtn.innerHTML;
+        clearCacheBtn.innerHTML = `<i data-lucide="loader" class="animate-spin" style="width:16px;height:16px;"></i><span>Clearing Cache...</span>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        triggerHaptic(15);
+
+        setTimeout(() => {
+          clearCacheBtn.classList.remove('running');
+          clearCacheBtn.disabled = false;
+          clearCacheBtn.innerHTML = origContent;
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+
+          showNotificationOverlay("Diagnostics: Database cache cleared successfully. 4.2 MB freed.");
+          triggerHaptic(30);
+        }, 1500);
+      });
+    }
+
+    // Custom Live Security Logs Stream Console Overlay
+    const auditLogsBtn = document.getElementById('auditLogsBtn');
+    if (auditLogsBtn) {
+      auditLogsBtn.addEventListener('click', () => {
+        triggerHaptic(15);
+
+        const container = document.querySelector('.phone-screen');
+        if (!container) return;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'logs-stream-overlay';
+        overlay.innerHTML = `
+          <div class="logs-stream-header">
+            <div class="logs-stream-title">
+              <i data-lucide="terminal"></i>
+              <span>Live qAMI Kernel Audit Log</span>
+            </div>
+            <button class="logs-stream-close" id="closeLogsBtn">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <div class="logs-stream-content" id="logsStreamContent">
+            <div class="log-stream-row">
+              <span class="log-stream-time">[00:00:01]</span>
+              <span class="log-stream-text">qAMI Kernel v3.5.12-prod initialized successfully.</span>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(overlay);
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        const contentBox = document.getElementById('logsStreamContent');
+        const logsMock = [
+          "Verifying secure socket tunnel...",
+          "Secure websocket connection established (192.168.1.142).",
+          "Authenticating chief embryologist credentials...",
+          "Dr. Alam (C9-IVF-08) session authorized: Level 4 Critical Clearance.",
+          "Polling autonomic smart triggers...",
+          "Trigger status: Bacteria Spike Auto-Purge [ENABLED], Fan Boost [DISABLED].",
+          "Scanning active cleanroom scopes...",
+          "Containment seal status: NICU Ward 2 (98 PSS - STABLE).",
+          "Containment seal status: Operating Theater A (82 PSS - STABLE).",
+          "Containment seal status: Embryology Lab (94 PSS - STABLE).",
+          "Containment seal status: Main Lobby (70 PSS - STABLE).",
+          "Syncing hardware diagnostics...",
+          "AeroShield UV-C (00:1A:2B:3C:4D:5E) reporting online. RSSI: -48dBm.",
+          "HEPA filter degradation: 6% (94% life remaining).",
+          "UV-C lamp intensity: 92% (Tube usage: 8%).",
+          "Laser particle counter status: ACTIVE (1,420 RPM).",
+          "System integrity validation: 100% SECURE.",
+          "Kernel audit trace completed cleanly. Listening for event triggers..."
+        ];
+
+        let idx = 0;
+        const addLogRow = () => {
+          if (idx >= logsMock.length || !overlay.parentNode) return;
+
+          const time = new Date();
+          const tStr = `${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}:${String(time.getSeconds()).padStart(2, '0')}.${String(time.getMilliseconds()).padStart(3, '0')}`;
+
+          const row = document.createElement('div');
+          row.className = 'log-stream-row';
+          row.innerHTML = `
+            <span class="log-stream-time">[${tStr}]</span>
+            <span class="log-stream-text">${logsMock[idx]}</span>
+          `;
+
+          contentBox.appendChild(row);
+          contentBox.scrollTop = contentBox.scrollHeight;
+
+          idx++;
+          triggerHaptic(5);
+
+          setTimeout(addLogRow, 250 + Math.random() * 150);
+        };
+
+        // Start streaming logs
+        setTimeout(addLogRow, 150);
+
+        // Close event
+        document.getElementById('closeLogsBtn').addEventListener('click', () => {
+          triggerHaptic(10);
+          overlay.style.animation = 'fadeOut 0.25s ease forwards';
+          setTimeout(() => overlay.remove(), 250);
+        });
+      });
+    }
+
+    // Factory System Reset
+    const factoryResetBtn = document.getElementById('factoryResetBtn');
+    if (factoryResetBtn) {
+      factoryResetBtn.addEventListener('click', () => {
+        triggerHaptic(25);
+        const confirmReset = confirm("CRITICAL WARNING:\nYou are about to execute a factory system reset. This will clear all custom zones, purge all cached configurations, reset all parameters to system defaults, and restart the qAMI kernel.\n\nProceed with system purge?");
+        if (!confirmReset) return;
+
+        // Reset the zonesData object
+        for (let prop in zonesData) {
+          delete zonesData[prop];
+        }
+
+        zonesData["NICU Ward 2"] = {
+          pss: { chartData: [95, 96, 94, 98, 97, 98, 98], avg: 96, max: 100, min: 94 },
+          bacteria: { chartData: [15, 12, 10, 6, 8, 4, 3], avg: 8, max: 15, min: 3 },
+          pm25: { chartData: [9, 8, 12, 7, 6, 5, 5], avg: 7, max: 12, min: 5 },
+          aiText: "Zone maintained stable pathogen safety score (Avg: 96 PSS) today.\n\nNote: Elevated PM2.5 of 12µg observed at 14:15 during shift change. Continue monitoring for variability and adjust exchange rate if necessary. Optimal UV sanitization detected.",
+          power: true, fanSpeed: "auto", uvLevel: 85, hepaLife: 94, uvLampHours: 9240, uvLampUsage: 8, temp: "22.4", humidity: "42.5", voc: "0.02", ach: "12.5", cadr: "320"
+        };
+
+        zonesData["Operating Theater A"] = {
+          pss: { chartData: [82, 80, 84, 82, 81, 83, 82], avg: 82, max: 84, min: 80 },
+          bacteria: { chartData: [2, 1, 1, 0, 1, 0, 0], avg: 1, max: 2, min: 0 },
+          pm25: { chartData: [1, 2, 1, 1, 0, 1, 1], avg: 1, max: 2, min: 0 },
+          aiText: "Sterile conditions maintained continuously. Exchange rate locked at 15 ACH. Pathogen load is near absolute zero. UV-C active.",
+          power: true, fanSpeed: "high", uvLevel: 95, hepaLife: 98, uvLampHours: 11050, uvLampUsage: 45, temp: "19.5", humidity: "40.2", voc: "0.01", ach: "15.0", cadr: "400"
+        };
+
+        zonesData["Embryology Lab"] = {
+          pss: { chartData: [94, 95, 93, 94, 96, 94, 94], avg: 94, max: 96, min: 93 },
+          bacteria: { chartData: [4, 6, 5, 3, 2, 4, 3], avg: 4, max: 6, min: 2 },
+          pm25: { chartData: [3, 4, 5, 3, 2, 3, 2], avg: 3, max: 5, min: 2 },
+          aiText: "VOC levels slightly elevated during morning processing. Carbon filtration is engaged. Suggest monitoring temperature stability near incubators.",
+          power: true, fanSpeed: "med", uvLevel: 70, hepaLife: 89, uvLampHours: 4210, uvLampUsage: 21, temp: "21.8", humidity: "44.1", voc: "0.04", ach: "10.2", cadr: "280"
+        };
+
+        zonesData["Main Lobby"] = {
+          pss: { chartData: [68, 62, 65, 75, 80, 68, 68], avg: 70, max: 85, min: 62 },
+          bacteria: { chartData: [35, 42, 48, 28, 20, 30, 29], avg: 33, max: 48, min: 20 },
+          pm25: { chartData: [18, 22, 26, 15, 12, 17, 16], avg: 18, max: 26, min: 12 },
+          aiText: "High traffic detected. Pathogen score dipped to 62 during peak visiting hours. Increasing lobby fan speeds automatically.",
+          power: true, fanSpeed: "turbo", uvLevel: 90, hepaLife: 72, uvLampHours: 14500, uvLampUsage: 78, temp: "24.1", humidity: "48.2", voc: "0.12", ach: "8.5", cadr: "240"
+        };
+
+        // Reset visual dynamic DOM lists
+        const zonesList = document.getElementById('zonesList');
+        if (zonesList) {
+          zonesList.innerHTML = `
+            <!-- Zone Item 1 -->
+            <div class="zone-item active" data-zone="NICU Ward 2">
+              <div class="zone-info">
+                <h3 class="zone-name">NICU Ward 2</h3>
+                <p class="zone-sub">Cloudnine IVF, Hospital</p>
+              </div>
+              <div class="zone-metric">
+                <span class="metric-val">98 PSS</span>
+                <span class="metric-sub">Max: 100</span>
+              </div>
+              <i data-lucide="chevron-right" class="zone-chevron"></i>
+            </div>
+
+            <!-- Zone Item 2 -->
+            <div class="zone-item" data-zone="Operating Theater A">
+              <div class="zone-info">
+                <h3 class="zone-name">Operating Theater A</h3>
+                <p class="zone-sub">Cloudnine IVF, Hospital</p>
+              </div>
+              <div class="zone-metric">
+                <span class="metric-val">82 PSS</span>
+                <span class="metric-sub">Min: 78</span>
+              </div>
+              <i data-lucide="chevron-right" class="zone-chevron"></i>
+            </div>
+
+            <!-- Zone Item 3 -->
+            <div class="zone-item" data-zone="Embryology Lab">
+              <div class="zone-info">
+                <h3 class="zone-name">Embryology Lab</h3>
+                <p class="zone-sub">Cloudnine IVF, Hospital</p>
+              </div>
+              <div class="zone-metric">
+                <span class="metric-val">94 PSS</span>
+                <span class="metric-sub">Max: 96</span>
+              </div>
+              <i data-lucide="chevron-right" class="zone-chevron"></i>
+            </div>
+
+            <!-- Zone Item 4 -->
+            <div class="zone-item" data-zone="Main Lobby">
+              <div class="zone-info">
+                <h3 class="zone-name">Main Lobby</h3>
+                <p class="zone-sub">General Access</p>
+              </div>
+              <div class="zone-metric">
+                <span class="metric-val">68 PSS</span>
+                <span class="metric-sub">Min: 62</span>
+              </div>
+              <i data-lucide="chevron-right" class="zone-chevron"></i>
+            </div>
+            <div style="height: 200px;"></div>
+          `;
+
+          // Rebind select zone item events
+          const newItems = zonesList.querySelectorAll('.zone-item');
+          newItems.forEach(item => bindZoneItemEvents(item));
+        }
+
+        // Reset count in header top row
+        const zonesCount = document.getElementById('zonesCount');
+        if (zonesCount) {
+          zonesCount.textContent = "4 Active";
+        }
+
+        // Reset wizard dropdown selects
+        const selectDeviceZone = document.getElementById('selectDeviceZone');
+        if (selectDeviceZone) {
+          selectDeviceZone.innerHTML = `
+            <option value="NICU Ward 2">NICU Ward 2</option>
+            <option value="Operating Theater A">Operating Theater A</option>
+            <option value="Embryology Lab">Embryology Lab</option>
+            <option value="Main Lobby">Main Lobby</option>
+            <option value="NEW_ZONE">+ Create New Zone...</option>
+          `;
+        }
+
+        // Revert caching states & local storage
+        localStorage.removeItem('qami-theme');
+        document.body.classList.remove('light-mode');
+        const toggleTheme = document.getElementById('toggleTheme');
+        if (toggleTheme) toggleTheme.checked = false;
+        syncChartTheme(false);
+
+        // Turn off emergency switches
+        if (toggleEmergencyOverride) toggleEmergencyOverride.checked = false;
+
+        // Reset active tracking states
+        activeZoneName = "NICU Ward 2";
+        activeMetric = "pss";
+        activeTimeframe = "7d";
+
+        // Redirect to main home dashboard list view
+        const homeBtn = document.querySelector('.dock-btn[data-tab="home"]');
+        if (homeBtn) homeBtn.click();
+
+        // Update UI
+        updateZoneUI("NICU Ward 2");
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
+        showNotificationOverlay("System kernel rebooted. Factory defaults restored.");
+        triggerHaptic(40);
       });
     }
   }

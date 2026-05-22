@@ -120,28 +120,123 @@
         <!-- ACCOUNT & PREFERENCES VIEW (Hidden by default) -->
         <div class="account-view-container hidden" id="accountView">
           
-          <!-- Profile Hero Area -->
-          <div class="section-container">
+          <!-- Profile Clinical Identity Card -->
+          <div class="section-container" style="padding-bottom: 12px;">
             <div class="profile-hero-card">
-              <div class="profile-avatar-frame">
-                <span class="profile-avatar-letter">A</span>
-                <div class="profile-avatar-glow"></div>
+              <div class="profile-identity-header">
+                <div class="profile-avatar-frame">
+                  <span class="profile-avatar-letter">A</span>
+                  <div class="profile-avatar-glow"></div>
+                  <!-- Duty Ring Spinner -->
+                  <svg class="duty-ring-svg" viewBox="0 0 36 36">
+                    <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="ring-fill" stroke-dasharray="75, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  </svg>
+                </div>
+                <div class="duty-badge-pill">
+                  <span class="pulse-status-dot green"></span>
+                  <span>ON DUTY: 8.5H</span>
+                </div>
               </div>
               <h2 class="profile-name">Dr. Alam</h2>
               <p class="profile-role">Chief Embryologist & Lab Director</p>
-              <div class="profile-badge">
-                <i data-lucide="shield-check"></i>
-                <span>Admin Authorization</span>
+              <div class="profile-meta-details">
+                <span class="profile-email"><i data-lucide="mail"></i> dr.alam@cloudnine.in</span>
+                <span class="profile-id-code"><i data-lucide="binary"></i> C9-IVF-08</span>
+              </div>
+              <div class="profile-badge security-clearance">
+                <i data-lucide="shield-alert"></i>
+                <span>Level 4 Critical Clearance</span>
               </div>
             </div>
           </div>
 
-          <!-- Application Settings & Theme Switcher -->
+          <!-- Clinical Clearances & Privileges -->
           <div class="section-container" style="padding-top: 0; padding-bottom: 12px;">
-            <h2 class="section-title">Clinical Preferences</h2>
+            <h2 class="section-title">Administrative Rights</h2>
+            <div class="privileges-grid-card">
+              <div class="privilege-item">
+                <div class="privilege-meta">
+                  <i data-lucide="toggle-right" class="privilege-icon active"></i>
+                  <span class="privilege-name">Pathogen Overrides</span>
+                </div>
+                <span class="privilege-status enabled">LEVEL 3+</span>
+              </div>
+              <div class="privilege-item">
+                <div class="privilege-meta">
+                  <i data-lucide="activity" class="privilege-icon active"></i>
+                  <span class="privilege-name">Calibration Baselines</span>
+                </div>
+                <span class="privilege-status enabled">AUTHORIZED</span>
+              </div>
+              <div class="privilege-item">
+                <div class="privilege-meta">
+                  <i data-lucide="shield-minus" class="privilege-icon restricted"></i>
+                  <span class="privilege-name">Firmware Flash Core</span>
+                </div>
+                <span class="privilege-status restricted">RESTRICTED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Authorized Jurisdiction (Direct Scope) -->
+          <div class="section-container" style="padding-top: 0; padding-bottom: 12px;">
+            <h2 class="section-title">Cleanroom Scope</h2>
+            <div class="jurisdiction-card-container">
+              <!-- Scope 1 -->
+              <div class="scope-card-row">
+                <div class="scope-info">
+                  <span class="scope-title">NICU Ward 2</span>
+                  <span class="scope-subtitle">Hospital Wing A</span>
+                </div>
+                <div class="scope-telemetry">
+                  <span class="scope-indicator online"></span>
+                  <span class="scope-metric">98 PSS</span>
+                </div>
+              </div>
+              <!-- Scope 2 -->
+              <div class="scope-card-row">
+                <div class="scope-info">
+                  <span class="scope-title">Operating Theater A</span>
+                  <span class="scope-subtitle">Critical Surgical</span>
+                </div>
+                <div class="scope-telemetry">
+                  <span class="scope-indicator online"></span>
+                  <span class="scope-metric">82 PSS</span>
+                </div>
+              </div>
+              <!-- Scope 3 -->
+              <div class="scope-card-row">
+                <div class="scope-info">
+                  <span class="scope-title">Embryology Lab</span>
+                  <span class="scope-subtitle">Restricted Access</span>
+                </div>
+                <div class="scope-telemetry">
+                  <span class="scope-indicator online"></span>
+                  <span class="scope-metric">94 PSS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Duty Preferences & Emergency Rules -->
+          <div class="section-container" style="padding-top: 0; padding-bottom: 12px;">
+            <h2 class="section-title">Emergency & Safety Controls</h2>
             <div class="maintenance-options-card">
               
-              <!-- Toggle Item: Light Theme Switcher -->
+              <!-- EMERGENCY OVERRIDE -->
+              <div class="menu-toggle-item emergency-row">
+                <div class="menu-item-info">
+                  <span class="menu-item-title warning-text"><i data-lucide="alert-triangle"></i> Crisis Duty Override</span>
+                  <span class="menu-item-desc">Instantly force ALL zones to Max Turbo Fan containment</span>
+                </div>
+                <label class="switch emergency-switch">
+                  <input type="checkbox" id="toggleEmergencyOverride">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <!-- Switch Item: Light Theme Switcher -->
               <div class="menu-toggle-item">
                 <div class="menu-item-info">
                   <span class="menu-item-title">Soft Clinical Light Theme</span>
@@ -153,7 +248,7 @@
                 </label>
               </div>
 
-              <!-- Toggle Item: Biometrics -->
+              <!-- Switch Item: Biometrics -->
               <div class="menu-toggle-item">
                 <div class="menu-item-info">
                   <span class="menu-item-title">Face ID / Biometric Access</span>
@@ -165,34 +260,111 @@
                 </label>
               </div>
 
+              <!-- Switch Item: Clinical Alert Chimes -->
+              <div class="menu-toggle-item">
+                <div class="menu-item-info">
+                  <span class="menu-item-title">Clinical Alert Chimes</span>
+                  <span class="menu-item-desc">Audible chime alarm upon hazard triggers</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggleChimes" checked>
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <!-- Slider: Warning Chimes volume -->
+              <div class="slider-config-row alarm-volume-control">
+                <div class="slider-meta">
+                  <div class="slider-label-group">
+                    <span class="config-item-title">Alarm Audio Volume</span>
+                    <span class="config-item-desc">Containment alarm sound pressure</span>
+                  </div>
+                  <span class="volume-value-indicator" id="volumeIndicator">75%</span>
+                </div>
+                <div class="slider-wrapper">
+                  <i data-lucide="volume-2" class="slider-icon volume-icon-glow"></i>
+                  <input type="range" min="0" max="100" value="75" class="custom-range-slider clinical-volume-slider" id="alarmVolumeSlider">
+                </div>
+              </div>
+
             </div>
           </div>
 
-          <!-- Clinical Information & Metadata -->
+          <!-- System Diagnostics & Maintenance (Biomedical Tools) -->
           <div class="section-container" style="padding-top: 0; padding-bottom: 12px;">
-            <h2 class="section-title">Security & Access Logs</h2>
-            <div class="config-settings-card">
-              
-              <!-- Access Log Item 1 -->
-              <div class="slider-config-row" style="padding: 12px 0; border-bottom: 1px solid var(--glass-border); margin-bottom: 0;">
-                <div class="slider-meta" style="flex: 1;">
-                  <div class="slider-label-group">
-                    <span class="config-item-title" style="font-size: 13px;">Last Login Session</span>
-                    <span class="config-item-desc">May 21, 2026 at 22:35 from IVF Terminal 4</span>
-                  </div>
-                </div>
-                <span class="mini-badge-live" style="background: rgba(16, 185, 129, 0.08); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.2);">ACTIVE</span>
+            <h2 class="section-title">Biomedical Engineering Tools</h2>
+            <div class="biomedical-tools-card">
+              <span class="biomed-subtitle">ADMINISTRATIVE ACTION PROTOCOLS</span>
+              <div class="biomed-buttons-grid">
+                <button class="biomed-action-btn" id="auditLogsBtn">
+                  <i data-lucide="clipboard-list"></i>
+                  <span>Audit Security Logs</span>
+                </button>
+                <button class="biomed-action-btn" id="clearCacheBtn">
+                  <i data-lucide="trash-2"></i>
+                  <span>Clear DB Cache</span>
+                </button>
+                <button class="biomed-action-btn reset-danger" id="factoryResetBtn">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Factory System Reset</span>
+                </button>
               </div>
+            </div>
+          </div>
 
-              <!-- Access Log Item 2 -->
-              <div class="slider-config-row" style="padding: 12px 0; margin-bottom: 0;">
-                <div class="slider-meta" style="flex: 1;">
-                  <div class="slider-label-group">
-                    <span class="config-item-title" style="font-size: 13px;">Database Synchronization</span>
-                    <span class="config-item-desc">Sync completed successfully</span>
+          <!-- Security Access Timeline Logs -->
+          <div class="section-container" style="padding-top: 0; padding-bottom: 12px;">
+            <h2 class="section-title">Audit Trail & Timeline</h2>
+            <div class="config-settings-card security-timeline-card">
+              
+              <div class="timeline-container">
+                <!-- Log 1 -->
+                <div class="timeline-item">
+                  <div class="timeline-marker active"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-header">
+                      <span class="timeline-time">23:10</span>
+                      <span class="timeline-badge-mini success">SUCCESS</span>
+                    </div>
+                    <p class="timeline-desc">Calibration Laser Reset executed on node <strong>AeroShield-Lobby</strong></p>
                   </div>
                 </div>
-                <span class="mini-badge-live" style="background: rgba(59, 130, 246, 0.08); color: #3B82F6; border: 1px solid rgba(59, 130, 246, 0.2);">OK</span>
+
+                <!-- Log 2 -->
+                <div class="timeline-item">
+                  <div class="timeline-marker active"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-header">
+                      <span class="timeline-time">22:58</span>
+                      <span class="timeline-badge-mini info">RULE ENGAGED</span>
+                    </div>
+                    <p class="timeline-desc">Bacteria Spike Auto-Purge safety loop engaged globally</p>
+                  </div>
+                </div>
+
+                <!-- Log 3 -->
+                <div class="timeline-item">
+                  <div class="timeline-marker"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-header">
+                      <span class="timeline-time">22:35</span>
+                      <span class="timeline-badge-mini success">FaceID SECURE</span>
+                    </div>
+                    <p class="timeline-desc">Clinical session authorized from Embryology Lab terminal 4</p>
+                  </div>
+                </div>
+
+                <!-- Log 4 -->
+                <div class="timeline-item">
+                  <div class="timeline-marker"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-header">
+                      <span class="timeline-time">19:12</span>
+                      <span class="timeline-badge-mini config">FAN STATE</span>
+                    </div>
+                    <p class="timeline-desc">AeroShield UV-C fan settings adjusted to Auto by system priority</p>
+                  </div>
+                </div>
               </div>
 
             </div>
@@ -200,9 +372,10 @@
 
           <!-- Version Signature -->
           <div class="section-container pb-32" style="padding-top: 0; text-align: center; margin-bottom: 100px;">
-            <div style="opacity: 0.45; font-size: 11px; font-family: inherit; letter-spacing: 0.5px; padding-top: 24px;">
-              qAMI OS v3.5.12-prod<br>
-              Biomoneta ZeBox Sync Engine
+            <div class="clinical-signature-footer">
+              qAMI CLINICAL OPERATING SYSTEM v3.5.12-prod<br>
+              Biomoneta ZeBox Sync Engine v4.0.9-LHD<br>
+              Hospital ID: C9-CLINICAL-BANGALORE
             </div>
           </div>
 
