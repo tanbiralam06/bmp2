@@ -2278,3 +2278,135 @@ body.light-mode .profile-badge {
   color: var(--accent-uv);
   border: 1px solid rgba(176, 38, 192, 0.2);
 }
+
+/* ========================================================= */
+/* ANALYTICS TAB SENSOR CAROUSEL */
+/* ========================================================= */
+.analytics-sensor-carousel {
+  width: 100%;
+  padding: 4px 0 12px 0;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.carousel-scroll-wrapper {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 4px 16px;
+  /* Hide scrollbar styles */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.carousel-scroll-wrapper::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.carousel-card {
+  flex: 0 0 134px; /* fixed width to enable horizontal scroll snapping */
+  width: 134px;
+  scroll-snap-align: start;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.carousel-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.carousel-card:active {
+  transform: translateY(1px);
+}
+
+/* Card labels and typography */
+.cc-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.cc-status {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Hotlinkable card indicators */
+.carousel-card[data-hotlink] {
+  border-style: dashed;
+}
+
+/* Active Highlight States mapped to metric clinical colors */
+.carousel-card[data-hotlink="pss"].active {
+  border: 1.5px solid #D946EF;
+  background: rgba(217, 70, 239, 0.08);
+  box-shadow: 0 0 15px rgba(217, 70, 239, 0.2);
+}
+
+.carousel-card[data-hotlink="bacteria"].active {
+  border: 1.5px solid #10B981;
+  background: rgba(16, 185, 129, 0.08);
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+}
+
+.carousel-card[data-hotlink="pm25"].active {
+  border: 1.5px solid #3B82F6;
+  background: rgba(59, 130, 246, 0.08);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+}
+
+/* Light mode specific theme overrides for carousel cards */
+body.light-mode .carousel-card {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+body.light-mode .carousel-card:hover {
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
+body.light-mode .carousel-card[data-hotlink="pss"].active {
+  background: rgba(176, 38, 192, 0.06);
+  border-color: var(--accent-uv);
+  box-shadow: 0 4px 12px rgba(176, 38, 192, 0.1);
+}
+
+body.light-mode .carousel-card[data-hotlink="bacteria"].active {
+  background: rgba(16, 185, 129, 0.06);
+  border-color: #10B981;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+}
+
+body.light-mode .carousel-card[data-hotlink="pm25"].active {
+  background: rgba(59, 130, 246, 0.06);
+  border-color: #3B82F6;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}

@@ -357,6 +357,135 @@ const initApp = () => {
     v4ChartInstance.update();
   }
 
+  // Update compact carousel cards on the Analytics Tab
+  function updateCarouselTelemetry(zone) {
+    if (!zone) return;
+
+    // 1. Pathogen Safety Score
+    const pssVal = document.getElementById('carouselPssVal');
+    const pssStatus = document.getElementById('carouselPssStatus');
+    if (pssVal && pssStatus) {
+      const avgPss = zone.pss.avg;
+      pssVal.textContent = `${avgPss} PSS`;
+      if (avgPss > 90) {
+        pssStatus.textContent = "Excellent";
+        pssStatus.className = "cc-status green-text";
+      } else if (avgPss > 75) {
+        pssStatus.textContent = "Good";
+        pssStatus.className = "cc-status text-yellow-500";
+      } else {
+        pssStatus.textContent = "Action Req.";
+        pssStatus.className = "cc-status text-red-500";
+      }
+    }
+
+    // 2. Bacterial Load
+    const bactVal = document.getElementById('carouselBacteriaVal');
+    const bactStatus = document.getElementById('carouselBacteriaStatus');
+    if (bactVal && bactStatus) {
+      const avgBact = zone.bacteria.avg;
+      bactVal.textContent = `${avgBact} CFU`;
+      if (avgBact < 5) {
+        bactStatus.textContent = "Pure Air";
+        bactStatus.className = "cc-status green-text";
+      } else if (avgBact < 15) {
+        bactStatus.textContent = "Moderate";
+        bactStatus.className = "cc-status text-yellow-500";
+      } else {
+        bactStatus.textContent = "High Load";
+        bactStatus.className = "cc-status text-red-500";
+      }
+    }
+
+    // 3. PM 2.5 Particles
+    const pmVal = document.getElementById('carouselPm25Val');
+    const pmStatus = document.getElementById('carouselPm25Status');
+    if (pmVal && pmStatus) {
+      const avgPm = zone.pm25.avg;
+      pmVal.textContent = `${avgPm} µg`;
+      if (avgPm < 5) {
+        pmStatus.textContent = "Optimal";
+        pmStatus.className = "cc-status green-text";
+      } else if (avgPm < 12) {
+        pmStatus.textContent = "Moderate";
+        pmStatus.className = "cc-status text-yellow-500";
+      } else {
+        pmStatus.textContent = "Elevated";
+        pmStatus.className = "cc-status text-red-500";
+      }
+    }
+
+    // 4. HEPA Filter Life
+    const hepaVal = document.getElementById('carouselHepaVal');
+    const hepaStatus = document.getElementById('carouselHepaStatus');
+    if (hepaVal && hepaStatus) {
+      const hepaLife = zone.hepaLife || 100;
+      hepaVal.textContent = `${hepaLife}%`;
+      if (hepaLife > 80) {
+        hepaStatus.textContent = "Excellent";
+        hepaStatus.className = "cc-status green-text";
+      } else if (hepaLife > 50) {
+        hepaStatus.textContent = "Good";
+        hepaStatus.className = "cc-status text-yellow-500";
+      } else {
+        hepaStatus.textContent = "Replace Filter";
+        hepaStatus.className = "cc-status text-red-500";
+      }
+    }
+
+    // 5. UV-C Lamp Hours
+    const uvHoursVal = document.getElementById('carouselUvHoursVal');
+    const uvPercentVal = document.getElementById('carouselUvPercentVal');
+    if (uvHoursVal && uvPercentVal) {
+      const hours = zone.uvLampHours || 0;
+      const usage = zone.uvLampUsage || 0;
+      uvHoursVal.textContent = `${hours.toLocaleString()} h`;
+      uvPercentVal.textContent = `Usage: ${usage}%`;
+    }
+
+    // 6. Room Climate
+    const climateVal = document.getElementById('carouselClimateVal');
+    const climateStatus = document.getElementById('carouselClimateStatus');
+    if (climateVal && climateStatus) {
+      climateVal.textContent = `${zone.temp}°C`;
+      climateStatus.textContent = `${zone.humidity}% RH`;
+    }
+
+    // 7. Carbon VOCs
+    const vocVal = document.getElementById('carouselVocVal');
+    const vocStatus = document.getElementById('carouselVocStatus');
+    if (vocVal && vocStatus) {
+      const vocNum = parseFloat(zone.voc);
+      vocVal.textContent = `${zone.voc} ppm`;
+      if (vocNum <= 0.05) {
+        vocStatus.textContent = "Pure Air";
+        vocStatus.className = "cc-status green-text";
+      } else if (vocNum <= 0.2) {
+        vocStatus.textContent = "Moderate";
+        vocStatus.className = "cc-status text-yellow-500";
+      } else {
+        vocStatus.textContent = "High VOC Alert";
+        vocStatus.className = "cc-status text-red-500";
+      }
+    }
+
+    // 8. Air Exchange Rate
+    const achVal = document.getElementById('carouselAchVal');
+    const achStatus = document.getElementById('carouselAchStatus');
+    if (achVal && achStatus) {
+      achVal.textContent = `${zone.ach} ACH`;
+      achStatus.textContent = "Exchange Rate";
+    }
+
+    // 9. CADR Volume
+    const cadrVal = document.getElementById('carouselCadrVal');
+    const cadrStatus = document.getElementById('carouselCadrStatus');
+    if (cadrVal && cadrStatus) {
+      cadrVal.textContent = `${zone.cadr} CFM`;
+      cadrStatus.textContent = "Clean Air Volume";
+    }
+  }
+
   // Update entire detail dashboard elements for the selected zone
   function updateZoneUI(zoneName) {
     activeZoneName = zoneName;
@@ -383,6 +512,9 @@ const initApp = () => {
 
     // 5. Update Telemetry Tab States
     updateTelemetryUI(zone);
+
+    // 6. Update Analytics Sensor Carousel values
+    updateCarouselTelemetry(zone);
   }
 
   // Sync interactive inputs inside Controls Tab
@@ -685,6 +817,16 @@ const initApp = () => {
         btn.classList.add('active');
 
         activeMetric = btn.getAttribute('data-metric');
+        
+        // Sync Carousel Card active states
+        document.querySelectorAll('.carousel-card[data-hotlink]').forEach(card => {
+          if (card.getAttribute('data-hotlink') === activeMetric) {
+            card.classList.add('active');
+          } else {
+            card.classList.remove('active');
+          }
+        });
+
         updateChart(activeZoneName, activeMetric);
         triggerHaptic(10);
       });
@@ -727,6 +869,20 @@ const initApp = () => {
         triggerHaptic(15);
       });
     }
+
+    // Analytics Carousel hotlinking click handlers
+    const carouselHotlinkCards = document.querySelectorAll('.carousel-card[data-hotlink]');
+    carouselHotlinkCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const metric = card.getAttribute('data-hotlink');
+        
+        // Trigger a click on the corresponding metric selector button programmatically
+        const targetBtn = document.querySelector(`.metric-toggle-btn[data-metric="${metric}"]`);
+        if (targetBtn) {
+          targetBtn.click();
+        }
+      });
+    });
 
     // Controls System Power Toggle
     const powerBtn = document.getElementById('powerBtn');

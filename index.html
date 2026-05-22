@@ -283,6 +283,75 @@
             <!-- TAB 2: ANALYTICS CENTER -->
             <div class="tab-pane" id="tabAnalytics">
               
+              <!-- Swipeable Sensor Carousel -->
+              <div class="analytics-sensor-carousel">
+                <div class="carousel-scroll-wrapper">
+                  
+                  <!-- Card 1: Pathogen Score (Hot-linkable) -->
+                  <div class="carousel-card active" data-hotlink="pss" id="carouselCardPss">
+                    <span class="cc-label">Pathogen Score</span>
+                    <span class="cc-value violet-glow" id="carouselPssVal">98 PSS</span>
+                    <span class="cc-status" id="carouselPssStatus">Excellent</span>
+                  </div>
+
+                  <!-- Card 2: Bacteria (Hot-linkable) -->
+                  <div class="carousel-card" data-hotlink="bacteria" id="carouselCardBacteria">
+                    <span class="cc-label">Bacteria CFU</span>
+                    <span class="cc-value green-glow" id="carouselBacteriaVal">3 CFU</span>
+                    <span class="cc-status" id="carouselBacteriaStatus">Pure Air</span>
+                  </div>
+
+                  <!-- Card 3: PM 2.5 (Hot-linkable) -->
+                  <div class="carousel-card" data-hotlink="pm25" id="carouselCardPm25">
+                    <span class="cc-label">PM 2.5 Particles</span>
+                    <span class="cc-value blue-glow" id="carouselPm25Val">5 µg</span>
+                    <span class="cc-status" id="carouselPm25Status">Optimal</span>
+                  </div>
+
+                  <!-- Card 4: HEPA Filter Life -->
+                  <div class="carousel-card" id="carouselCardHepa">
+                    <span class="cc-label">HEPA Filter Life</span>
+                    <span class="cc-value green-glow" id="carouselHepaVal">94%</span>
+                    <span class="cc-status" id="carouselHepaStatus">Excellent</span>
+                  </div>
+
+                  <!-- Card 5: UV-C Health -->
+                  <div class="carousel-card" id="carouselCardUv">
+                    <span class="cc-label">UV-C Lamp Hours</span>
+                    <span class="cc-value violet-glow" id="carouselUvHoursVal">9,240 h</span>
+                    <span class="cc-status" id="carouselUvPercentVal">Tube Usage: 8%</span>
+                  </div>
+
+                  <!-- Card 6: Room Climate -->
+                  <div class="carousel-card" id="carouselCardClimate">
+                    <span class="cc-label">Room Climate</span>
+                    <span class="cc-value" id="carouselClimateVal">22.4°C</span>
+                    <span class="cc-status" id="carouselClimateStatus">42.5% RH</span>
+                  </div>
+
+                  <!-- Card 7: Carbon VOCs -->
+                  <div class="carousel-card" id="carouselCardVoc">
+                    <span class="cc-label">Carbon VOCs</span>
+                    <span class="cc-value green-glow" id="carouselVocVal">0.02 ppm</span>
+                    <span class="cc-status" id="carouselVocStatus">Pure Air</span>
+                  </div>
+
+                  <!-- Card 8: Exchange Rate -->
+                  <div class="carousel-card" id="carouselCardAch">
+                    <span class="cc-label">Exchange Rate</span>
+                    <span class="cc-value blue-glow" id="carouselAchVal">12.5 ACH</span>
+                    <span class="cc-status" id="carouselAchStatus">Optimal</span>
+                  </div>
+
+                  <!-- Card 9: CADR Volume -->
+                  <div class="carousel-card" id="carouselCardCadr">
+                    <span class="cc-label">CADR Volume</span>
+                    <span class="cc-value orange-glow" id="carouselCadrVal">320 CFM</span>
+                    <span class="cc-status" id="carouselCadrStatus">Clean Air</span>
+                  </div>
+
+                </div>
+              </div>
               <!-- Metric Selector -->
               <div class="analytics-metrics-toggle">
                 <button class="metric-toggle-btn active" data-metric="pss">Pathogen (PSS)</button>
