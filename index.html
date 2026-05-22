@@ -401,6 +401,31 @@
 
             <!-- TAB 1: CONTROLS DASHBOARD -->
             <div class="tab-pane active" id="tabControls">
+              
+              <!-- Live Pathogen & Sanitization HUD -->
+              <div class="live-pathogen-hud">
+                <div class="hud-card bacteria-card" id="hudBacteriaCard">
+                  <div class="hud-card-header">
+                    <i data-lucide="biohazard" class="hud-icon"></i>
+                    <span class="hud-label">Live Bacteria</span>
+                  </div>
+                  <div class="hud-value-group">
+                    <span class="hud-value" id="hudBacteriaVal">8 CFU/m³</span>
+                    <span class="hud-status-badge green" id="hudBacteriaStatus">Sterile Baseline</span>
+                  </div>
+                </div>
+                <div class="hud-card pss-card">
+                  <div class="hud-card-header">
+                    <i data-lucide="shield" class="hud-icon"></i>
+                    <span class="hud-label">Pathogen Score</span>
+                  </div>
+                  <div class="hud-value-group">
+                    <span class="hud-value" id="hudPssVal">98 PSS</span>
+                    <span class="hud-status-badge success" id="hudPssStatus">Stable</span>
+                  </div>
+                </div>
+              </div>
+
               <div class="control-row power-console-row">
                 <span class="control-label">System Power State</span>
                 <button class="power-toggle-btn active" id="powerBtn" aria-label="Toggle Power">
@@ -432,6 +457,14 @@
                   <i data-lucide="sparkles" class="slider-icon uv-icon-glow"></i>
                   <input type="range" min="0" max="100" value="85" class="custom-range-slider" id="uvSlider">
                 </div>
+                
+                <!-- UV-C Chamber Shield Interlock Status -->
+                <div class="interlock-status-row">
+                  <span class="interlock-badge">
+                    <i data-lucide="shield-check" class="interlock-icon green"></i>
+                    <span>Chamber Shield: SECURED & SAFE</span>
+                  </span>
+                </div>
               </div>
 
               <div class="purge-timer-card">
@@ -451,6 +484,32 @@
                   <span class="countdown-label">Rapid Air Purification In Progress...</span>
                 </div>
               </div>
+
+              <!-- Consumables & Hardware Status HUD -->
+              <div class="consumables-hud-card">
+                <div class="consumables-header">
+                  <i data-lucide="wrench" class="consumables-header-icon"></i>
+                  <h4 class="consumables-title">Consumables & Hardware Status</h4>
+                </div>
+                
+                <div class="consumable-row">
+                  <div class="consumable-meta">
+                    <span class="consumable-label">HEPA Filter Life Remaining</span>
+                    <span class="consumable-value" id="hudHepaVal">94%</span>
+                  </div>
+                  <div class="consumable-bar-wrapper">
+                    <div class="consumable-bar-fill green-bar" id="hudHepaBar" style="width: 94%;"></div>
+                  </div>
+                </div>
+
+                <div class="consumable-row">
+                  <div class="consumable-meta">
+                    <span class="consumable-label">UV-C Lamp Operating Life</span>
+                    <span class="consumable-value" id="hudUvLampHours">Est. 9,240 hrs remaining</span>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
             <!-- TAB 2: ANALYTICS CENTER -->

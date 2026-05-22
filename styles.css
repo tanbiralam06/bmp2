@@ -3773,3 +3773,230 @@ body.light-mode .logs-stream-header {
 body.light-mode .logs-stream-content {
   color: #047857;
 }
+
+/* ========================================================= */
+/* AIR PURIFIER UPGRADED CONTROLS TAB HUD STYLES */
+/* ========================================================= */
+
+.live-pathogen-hud {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.hud-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  transition: all 0.25s ease;
+  text-align: left;
+}
+
+.hud-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+}
+
+.hud-card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--text-secondary);
+}
+
+.hud-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+}
+
+.hud-value-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.hud-status-badge {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 8px;
+  align-self: flex-start;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+/* Status colors and effects */
+.hud-status-badge.green {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #10B981;
+}
+
+.hud-status-badge.yellow {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  color: #F59E0B;
+}
+
+.hud-status-badge.red {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #EF4444;
+  animation: hudRedPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes hudRedPulse {
+  0% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  50% { transform: scale(1.02); opacity: 1; box-shadow: 0 0 8px 2px rgba(239, 68, 68, 0.2); }
+  100% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+}
+
+/* UV-C Safety Interlock badge */
+.interlock-status-row {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.interlock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border);
+  padding: 5px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+
+.interlock-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.interlock-icon.green {
+  color: #10B981;
+  filter: drop-shadow(0 0 3px #10B981);
+}
+
+/* Consumables Card */
+.consumables-hud-card {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 18px 16px;
+  margin-top: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.consumables-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.consumables-header-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.consumables-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.consumable-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.consumable-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.consumable-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.consumable-value {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.consumable-bar-wrapper {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.consumable-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.5s ease-out, background 0.3s ease;
+}
+
+/* Dynamic Fills */
+.consumable-bar-fill.green-bar {
+  background: linear-gradient(90deg, #10B981 0%, #059669 100%);
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.2);
+}
+
+/* Daylight clinical light theme supports */
+body.light-mode .hud-card,
+body.light-mode .consumables-hud-card {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+}
+
+body.light-mode .hud-value {
+  color: #1E293B;
+}
+
+body.light-mode .interlock-badge {
+  background: #F8FAFC;
+  border-color: rgba(0, 0, 0, 0.05);
+  color: #64748B;
+}
+
+body.light-mode .consumable-bar-wrapper {
+  background: rgba(0, 0, 0, 0.04);
+}

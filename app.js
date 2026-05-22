@@ -501,118 +501,204 @@ const initApp = () => {
       subtitleElement.textContent = "AeroShield UV-C Purifier";
     }
 
-    // 2. Update AI Summary Text
-    document.getElementById('aiSummaryText').innerHTML = zone.aiText.replace(/\n/g, '<br>');
-
-    // 3. Update Chart
-    updateChart(zoneName, activeMetric);
-
-    // 4. Update Controls Tab States
     updateControlsUI(zone);
-
-    // 5. Update Telemetry Tab States
     updateDevicesUI(zone);
-
-    // 6. Update Analytics Sensor Carousel values
-    updateCarouselTelemetry(zone);
-
-    // 7. Run Autonomic smart triggers check
     runAutonomicRules(zone, zoneName);
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
   }
 
-  // Sync interactive inputs inside Controls Tab
+  // Dynamic telemetry and control binding for the Controls view
   function updateControlsUI(zone) {
-    const powerBtn = document.getElementById('powerBtn');
-    const powerText = document.getElementById('powerText');
-    const fanValIndicator = document.getElementById('fanValIndicator');
-    const uvValIndicator = document.getElementById('uvValIndicator');
-    const uvSlider = document.getElementById('uvSlider');
-    const purgeBtn = document.getElementById('purgeBtn');
-    const countdownBox = document.getElementById('purgeCountdownBox');
-    const countdownClock = document.getElementById('countdownClock');
+    if (!zone) return;
 
-    const toggleEmergencyOverride = document.getElementById('toggleEmergencyOverride');
-    const isOverrideActive = toggleEmergencyOverride && toggleEmergencyOverride.checked;
+    // 1. Bacteria Telemetry Syncing
+    const bData = zone.bacteria && zone.bacteria.chartData;
+    const bacteriaVal = bData && bData.length ? bData[bData.length - 1] : (zone.bacteria ? zone.bacteria.avg : 0);
+    const hudBacteriaVal = document.getElementById('hudBacteriaVal');
+    const hudBacteriaStatus = document.getElementById('hudBacteriaStatus');
+    const hudBacteriaCard = document.getElementById('hudBacteriaCard');
 
-    // Power
-    if (zone.power) {
-      powerBtn.classList.add('active');
-      powerText.textContent = "Active";
-    } else {
-      powerBtn.classList.remove('active');
-      powerText.textContent = "Off";
+    if (hudBacteriaVal) {
+      hudBacteriaVal.textContent = `${bacteriaVal} CFU/m³`;
     }
 
-    // Fan Speed button segment
-    const fanButtons = document.querySelectorAll('.fan-segment-btn');
-    fanButtons.forEach(btn => {
+    if (hudBacteriaStatus) {
+      // Clear previous classes
+      hudBacteriaStatus.classList.remove('green', 'yellow', 'red');
+      if (hudBacteriaCard) hudBacteriaCard.classList.remove('hudRedPulse');
+
+      if (bacteriaVal <= 5) {
+        hudBacteriaStatus.textContent = "Sterile Baseline";
+        hudBacteriaStatus.classList.add('green');
+      } else if (bacteriaVal <= 14) {
+        hudBacteriaStatus.textContent = "Moderate Bio-Load";
+        hudBacteriaStatus.classList.add('yellow');
+      } else {
+        hudBacteriaStatus.textContent = "Action Required";
+        hudBacteriaStatus.classList.add('red');
+      }
+    }
+
+    // 2. Pathogen Score Syncing
+    const pData = zone.pss && zone.pss.chartData;
+    const pssVal = pData && pData.length ? pData[pData.length - 1] : (zone.pss ? zone.pss.avg : 98);
+    const hudPssVal = document.getElementById('hudPssVal');
+    const hudPssStatus = document.getElementById('hudPssStatus');
+
+    if (hudPssVal) {
+      hudPssVal.textContent = `${pssVal} PSS`;
+    }
+
+    if (hudPssStatus) {
+      hudPssStatus.classList.remove('green', 'yellow', 'red');
+      if (pssVal >= 90) {
+        hudPssStatus.textContent = "Stable";
+        hudPssStatus.classList.add('green');
+      } else if (pssVal >= 75) {
+        hudPssStatus.textContent = "Caution";
+        hudPssStatus.classList.add('yellow');
+      } else {
+        hudPssStatus.textContent = "Critical";
+        hudPssStatus.classList.add('red');
+      }
+    }
+
+    // 3. Power Control State
+    const powerBtn = document.getElementById('powerBtn');
+    const powerText = document.getElementById('powerText');
+    if (powerBtn) {
+      if (zone.power) {
+        powerBtn.classList.add('active');
+        if (powerText) powerText.textContent = "Active";
+      } else {
+        powerBtn.classList.remove('active');
+        if (powerText) powerText.textContent = "Standby";
+      }
+    }
+
+    // 4. Fan Speed Selection
+    const fanBtns = document.querySelectorAll('.fan-segment-btn');
+    fanBtns.forEach(btn => {
       if (btn.getAttribute('data-speed') === zone.fanSpeed) {
         btn.classList.add('active');
       } else {
         btn.classList.remove('active');
       }
     });
-    fanValIndicator.textContent = zone.fanSpeed.toUpperCase();
 
-    // UV Level slider
-    uvSlider.value = zone.uvLevel;
-    let uvGlowText = "Off";
-    if (zone.uvLevel > 80) uvGlowText = `${zone.uvLevel}% (High)`;
-    else if (zone.uvLevel > 40) uvGlowText = `${zone.uvLevel}% (Medium)`;
-    else if (zone.uvLevel > 0) uvGlowText = `${zone.uvLevel}% (Low)`;
-    uvValIndicator.textContent = uvGlowText;
+    const fanValIndicator = document.getElementById('fanValIndicator');
+    if (fanValIndicator) {
+      const speedLabels = {
+        low: "Low",
+        med: "Med",
+        high: "High",
+        auto: "Auto",
+        turbo: "Turbo"
+      };
+      fanValIndicator.textContent = speedLabels[zone.fanSpeed] || "Auto";
+    }
 
-    // Purge timer overlay and locking
-    if (zone.isPurging || isOverrideActive) {
+    // 5. UV-C Disinfection Level Slider
+    const uvSlider = document.getElementById('uvSlider');
+    const uvValIndicator = document.getElementById('uvValIndicator');
+    if (uvSlider) {
+      uvSlider.value = zone.uvLevel || 0;
+    }
+    if (uvValIndicator) {
+      let uvGlowText = "Off";
+      const uvLevel = zone.uvLevel || 0;
+      if (uvLevel > 80) uvGlowText = `${uvLevel}% (High)`;
+      else if (uvLevel > 40) uvGlowText = `${uvLevel}% (Medium)`;
+      else if (uvLevel > 0) uvGlowText = `${uvLevel}% (Low)`;
+      uvValIndicator.textContent = uvGlowText;
+    }
+
+    // 6. Purge Interlocks and Controls State (Disabled when purging or overridden)
+    const isLocked = zone.isPurging || zone.isOverridden;
+    const purgeBtn = document.getElementById('purgeBtn');
+    const purgeCountdownBox = document.getElementById('purgeCountdownBox');
+
+    if (purgeBtn) {
+      const btnSpan = purgeBtn.querySelector('span');
       if (zone.isPurging) {
         purgeBtn.classList.add('active');
-        purgeBtn.querySelector('span').textContent = "Cancel";
-        const purgeIcon = purgeBtn.querySelector('i, svg');
-        if (purgeIcon) purgeIcon.setAttribute('data-lucide', 'x');
-        countdownBox.classList.remove('hidden');
-
-        const minutes = Math.floor(zone.purgeTimeRemaining / 60);
-        const seconds = zone.purgeTimeRemaining % 60;
-        countdownClock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        if (btnSpan) btnSpan.textContent = "Cancel";
       } else {
         purgeBtn.classList.remove('active');
-        purgeBtn.querySelector('span').textContent = "OVERRIDDEN";
-        const purgeIcon = purgeBtn.querySelector('i, svg');
-        if (purgeIcon) purgeIcon.setAttribute('data-lucide', 'alert-triangle');
-        countdownBox.classList.add('hidden');
+        if (btnSpan) btnSpan.textContent = "Purge";
       }
-
-      // Lock inputs
-      powerBtn.disabled = true;
-      uvSlider.disabled = true;
-      fanButtons.forEach(btn => btn.disabled = true);
-      purgeBtn.disabled = true;
-    } else {
-      purgeBtn.classList.remove('active');
-      purgeBtn.querySelector('span').textContent = "Purge";
-      const purgeIcon = purgeBtn.querySelector('i, svg');
-      if (purgeIcon) purgeIcon.setAttribute('data-lucide', 'zap');
-      countdownBox.classList.add('hidden');
-
-      // Unlock inputs
-      powerBtn.disabled = false;
-      uvSlider.disabled = false;
-      fanButtons.forEach(btn => btn.disabled = false);
-      purgeBtn.disabled = false;
     }
-    if (typeof lucide !== 'undefined') lucide.createIcons();
+
+    if (purgeCountdownBox) {
+      if (zone.isPurging) {
+        purgeCountdownBox.classList.remove('hidden');
+      } else {
+        purgeCountdownBox.classList.add('hidden');
+      }
+    }
+
+    // Dynamic mechanical control locks
+    if (powerBtn) {
+      powerBtn.disabled = isLocked;
+      powerBtn.style.opacity = isLocked ? "0.5" : "1";
+      powerBtn.style.pointerEvents = isLocked ? "none" : "auto";
+    }
+
+    fanBtns.forEach(btn => {
+      btn.disabled = isLocked;
+      btn.style.opacity = isLocked ? "0.5" : "1";
+      btn.style.pointerEvents = isLocked ? "none" : "auto";
+    });
+
+    if (uvSlider) {
+      uvSlider.disabled = isLocked;
+      uvSlider.style.opacity = isLocked ? "0.5" : "1";
+      uvSlider.style.pointerEvents = isLocked ? "none" : "auto";
+    }
+
+    // 7. Consumables Hardware Status HUD
+    const hudHepaVal = document.getElementById('hudHepaVal');
+    const hudHepaBar = document.getElementById('hudHepaBar');
+    const hudUvLampHours = document.getElementById('hudUvLampHours');
+
+    const hepaLife = zone.hepaLife || 100;
+    if (hudHepaVal) {
+      hudHepaVal.textContent = `${hepaLife}%`;
+    }
+
+    if (hudHepaBar) {
+      hudHepaBar.style.width = `${hepaLife}%`;
+      // Clear dynamic fills first
+      hudHepaBar.classList.remove('green-bar', 'orange-bar', 'red-bar');
+      // Set adaptive fills based on degradation
+      if (hepaLife > 80) {
+        hudHepaBar.classList.add('green-bar');
+        hudHepaBar.style.background = ""; // Reset inline color override
+      } else if (hepaLife > 50) {
+        hudHepaBar.classList.add('orange-bar');
+        hudHepaBar.style.background = "linear-gradient(90deg, #D97706, #F59E0B)";
+      } else {
+        hudHepaBar.classList.add('red-bar');
+        hudHepaBar.style.background = "linear-gradient(90deg, #DC2626, #EF4444)";
+      }
+    }
+
+    if (hudUvLampHours) {
+      const remainingHours = zone.uvLampHours || 9240;
+      hudUvLampHours.textContent = `Est. ${remainingHours.toLocaleString()} hrs remaining`;
+    }
   }
 
-  // Update Clinical IoT device registry and diagnostics
+  // Updates registry metadata, diagnostics, sensors and device metrics
   function updateDevicesUI(zone) {
     if (!zone) return;
 
-    // Determine signal dBm, IP, MAC and UUID based on activeZoneName
-    let ip = "192.168.1.142";
     let mac = "00:1A:2B:3C:4D:5E";
     let wifiSignal = -48;
     let bleSignal = -62;
     let uuid = "F84A-92BC";
+    let ip = "192.168.1.142";
 
     if (activeZoneName === "NICU Ward 2") {
       ip = "192.168.1.142"; mac = "00:1A:2B:3C:4D:5E"; wifiSignal = -48; bleSignal = -62; uuid = "F84A-92BC";
@@ -746,8 +832,6 @@ const initApp = () => {
     if (bioSyncTime) {
       bioSyncTime.textContent = "Just Now";
     }
-
-    if (typeof lucide !== 'undefined') lucide.createIcons();
   }
 
   // Autonomic smart triggers cleanroom control loops
