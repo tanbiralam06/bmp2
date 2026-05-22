@@ -185,15 +185,31 @@ body {
 .zone-item {
   display: flex;
   align-items: center;
-  padding: 16px 8px;
+  padding: 16px 8px 16px 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 4px solid transparent;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.zone-item:hover {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  padding-left: 12px;
+  border-left-color: rgba(217, 70, 239, 0.3);
 }
 
 .zone-item:active {
   background: rgba(255, 255, 255, 0.05);
   border-radius: 12px;
+}
+
+.zone-item.active {
+  background: rgba(217, 70, 239, 0.08);
+  border-radius: 12px;
+  padding-left: 12px;
+  border-left-color: var(--accent-uv);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 .zone-avatar {
@@ -1902,8 +1918,19 @@ body.light-mode .zone-item {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
+body.light-mode .zone-item:hover {
+  background: rgba(0, 0, 0, 0.02);
+  border-left-color: rgba(176, 38, 192, 0.25);
+}
+
 body.light-mode .zone-item:active {
   background: rgba(0, 0, 0, 0.04);
+}
+
+body.light-mode .zone-item.active {
+  background: rgba(176, 38, 192, 0.08);
+  border-left-color: var(--accent-uv);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 body.light-mode .add-device-btn {

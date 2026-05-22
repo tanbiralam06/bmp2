@@ -403,7 +403,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function bindZoneItemEvents(item) {
-    const detailSheet = document.getElementById('detailSheet');
     item.addEventListener('click', (e) => {
       // Dismiss Add Device sheet if open
       const addDeviceSheet = document.getElementById('addDeviceSheet');
@@ -421,18 +420,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const zoneName = item.getAttribute('data-zone');
       updateZoneUI(zoneName);
 
-      // Expand slider sheet
-      detailSheet.classList.add('expanded');
-
-      // Automatically focus the Controls (Dashboard) tab segment button for this zone
-      const controlsSegBtn = document.querySelector('.segment-btn[data-tab="controls"]');
-      if (controlsSegBtn) {
-        controlsSegBtn.click();
+      // Programmatically trigger a click on the Controls (Dashboard) dock button
+      const controlsDockBtn = document.querySelector('.dock-btn[data-tab="controls"]');
+      if (controlsDockBtn) {
+        controlsDockBtn.click();
       }
-
-      // Hide Account View and restore list-view
-      document.getElementById('accountView').classList.add('hidden');
-      document.querySelector('.list-view-container').classList.remove('hidden');
 
       triggerHaptic(10);
     });
@@ -1058,9 +1050,6 @@ document.addEventListener('DOMContentLoaded', () => {
         newZoneItem.className = 'zone-item';
         newZoneItem.setAttribute('data-zone', zoneName);
         newZoneItem.innerHTML = `
-          <div class="zone-avatar" style="background: rgba(${accentRGB}, 0.15); color: ${accentHex}">
-            <i data-lucide="${avatarIcon}"></i>
-          </div>
           <div class="zone-info">
             <h3 class="zone-name">${zoneName}</h3>
             <p class="zone-sub">Cloudnine IVF, Hospital</p>
