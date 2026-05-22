@@ -423,6 +423,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Expand slider sheet
       detailSheet.classList.add('expanded');
+
+      // Automatically focus the Controls (Dashboard) tab segment button for this zone
+      const controlsSegBtn = document.querySelector('.segment-btn[data-tab="controls"]');
+      if (controlsSegBtn) {
+        controlsSegBtn.click();
+      }
+
+      // Hide Account View and restore list-view
+      document.getElementById('accountView').classList.add('hidden');
+      document.querySelector('.list-view-container').classList.remove('hidden');
+
       triggerHaptic(10);
     });
   }
@@ -439,6 +450,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const detailSheet = document.getElementById('detailSheet');
     dragArea.addEventListener('click', () => {
       detailSheet.classList.toggle('expanded');
+      
+      // Sync bottom dock button highlight
+      const dockBtns = document.querySelectorAll('.dock-btn');
+      if (!detailSheet.classList.contains('expanded')) {
+        // Collapsed: set home as active
+        dockBtns.forEach(b => b.classList.remove('active'));
+        const homeBtn = document.querySelector('.dock-btn[data-tab="home"]');
+        if (homeBtn) homeBtn.classList.add('active');
+      } else {
+        // Expanded: sync active tab
+        const activeSegment = document.querySelector('.segment-btn.active');
+        if (activeSegment) {
+          const activeTab = activeSegment.getAttribute('data-tab');
+          dockBtns.forEach(b => {
+            if (b.getAttribute('data-tab') === activeTab) {
+              dockBtns.forEach(x => x.classList.remove('active'));
+              b.classList.add('active');
+            }
+          });
+        }
+      }
+
       triggerHaptic(8);
     });
 
@@ -446,9 +479,46 @@ document.addEventListener('DOMContentLoaded', () => {
     const dockBtns = document.querySelectorAll('.dock-btn');
     dockBtns.forEach(btn => {
       btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-tab');
+        
         dockBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         triggerHaptic(10);
+
+        const accountView = document.getElementById('accountView');
+        const listView = document.querySelector('.list-view-container');
+
+        if (targetTab === 'home') {
+          // Hide account, show list, collapse details sheet
+          accountView.classList.add('hidden');
+          listView.classList.remove('hidden');
+          detailSheet.classList.remove('expanded');
+        } else if (targetTab === 'account') {
+          // Hide list, show account, collapse details sheet
+          listView.classList.add('hidden');
+          accountView.classList.remove('hidden');
+          detailSheet.classList.remove('expanded');
+        } else {
+          // Show list, hide account, expand details sheet
+          listView.classList.remove('hidden');
+          accountView.classList.add('hidden');
+          detailSheet.classList.add('expanded');
+
+          // Map dock button selection to detail sheet tabs
+          const segmentBtns = document.querySelectorAll('.segment-btn');
+          segmentBtns.forEach(segBtn => {
+            if (segBtn.getAttribute('data-tab') === targetTab) {
+              segBtn.click();
+            }
+          });
+
+          // Resize chart when analytics tab is opened via dock
+          if (targetTab === 'analytics' && v4ChartInstance) {
+            setTimeout(() => {
+              v4ChartInstance.resize();
+            }, 100);
+          }
+        }
       });
     });
 
@@ -469,9 +539,70 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
 
+        // Sync dock buttons with segment tab change
+        const dockBtns = document.querySelectorAll('.dock-btn');
+        dockBtns.forEach(b => {
+          if (b.getAttribute('data-tab') === targetTabId) {
+            dockBtns.forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+          }
+        });
+
+        // Resize chart when switching tab
+        if (targetTabId === 'analytics' && v4ChartInstance) {
+          setTimeout(() => {
+            v4ChartInstance.resize();
+          }, 100);
+        }
+
         triggerHaptic(10);
       });
     });
+
+    // Theme Switcher & Caching
+    const toggleTheme = document.getElementById('toggleTheme');
+    const savedTheme = localStorage.getItem('qami-theme');
+    if (savedTheme === 'light') {
+      document.body.classList.add('light-mode');
+      if (toggleTheme) toggleTheme.checked = true;
+      setTimeout(() => syncChartTheme(true), 250);
+    } else {
+      document.body.classList.remove('light-mode');
+      if (toggleTheme) toggleTheme.checked = false;
+      setTimeout(() => syncChartTheme(false), 250);
+    }
+
+    if (toggleTheme) {
+      toggleTheme.addEventListener('change', () => {
+        const isLight = toggleTheme.checked;
+        if (isLight) {
+          document.body.classList.add('light-mode');
+          localStorage.setItem('qami-theme', 'light');
+          syncChartTheme(true);
+          showNotificationOverlay("Soft clinical light theme active.");
+        } else {
+          document.body.classList.remove('light-mode');
+          localStorage.setItem('qami-theme', 'dark');
+          syncChartTheme(false);
+          showNotificationOverlay("Deep space dark theme active.");
+        }
+        triggerHaptic(12);
+      });
+    }
+
+    // Biometrics Lock Switcher
+    const toggleBiometrics = document.getElementById('toggleBiometrics');
+    if (toggleBiometrics) {
+      toggleBiometrics.addEventListener('change', () => {
+        const enabled = toggleBiometrics.checked;
+        if (enabled) {
+          showNotificationOverlay("Biometric clinical face lock enabled.");
+        } else {
+          showNotificationOverlay("Biometric clinical security disabled.");
+        }
+        triggerHaptic(10);
+      });
+    }
 
     // Analytics Metrics swapper
     const metricBtns = document.querySelectorAll('.metric-toggle-btn');
@@ -977,6 +1108,71 @@ document.addEventListener('DOMContentLoaded', () => {
       closeWizard();
       triggerHaptic(15);
     });
+  }
+
+  function syncChartTheme(isLight) {
+    if (!v4ChartInstance) return;
+
+    const scales = v4ChartInstance.options.scales;
+
+    if (isLight) {
+      scales.x.ticks.color = '#475569';
+      scales.y.ticks.color = '#475569';
+      scales.y.grid.color = 'rgba(0, 0, 0, 0.06)';
+      scales.x.grid.color = 'rgba(0, 0, 0, 0.06)';
+
+      v4ChartInstance.data.datasets[0].pointBorderColor = '#FFFFFF';
+    } else {
+      scales.x.ticks.color = '#8E8E93';
+      scales.y.ticks.color = '#8E8E93';
+      scales.y.grid.color = 'rgba(255, 255, 255, 0.05)';
+      scales.x.grid.color = 'rgba(255, 255, 255, 0.05)';
+
+      v4ChartInstance.data.datasets[0].pointBorderColor = '#D946EF';
+    }
+
+    v4ChartInstance.update();
+  }
+
+  function showNotificationOverlay(msg) {
+    const container = document.querySelector('.phone-screen');
+    if (!container) return;
+
+    // Remove existing toast if any
+    const existing = document.querySelector('.glass-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.className = 'glass-toast';
+    toast.innerHTML = `<i data-lucide="info" style="width: 14px; height: 14px; color: var(--accent-uv);"></i><span>${msg}</span>`;
+    toast.style.cssText = `
+      position: absolute;
+      top: 52px;
+      left: 16px;
+      right: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-primary);
+      z-index: 9999;
+      box-shadow: 0px 8px 30px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      animation: toastFadeIn 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    `;
+
+    container.appendChild(toast);
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+
+    setTimeout(() => {
+      toast.style.animation = 'toastFadeOut 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards';
+      setTimeout(() => toast.remove(), 400);
+    }, 2800);
   }
 
   function triggerHaptic(ms) {
